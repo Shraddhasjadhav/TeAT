@@ -1,0 +1,532 @@
+import 'dart:developer';
+import 'package:teatapp/view/Athelete/BottomNavigation.dart';
+
+import 'package:teatapp/view/Athelete/SignUp.dart';
+import 'package:teatapp/view/Additional/snackbar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginscreenState();
+}
+
+bool vis = true;
+
+class _LoginscreenState extends State<LoginScreen>
+    with SingleTickerProviderStateMixin {
+  TextEditingController user = TextEditingController();
+  TextEditingController pass = TextEditingController();
+  final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
+
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+  bool _isButtonPressed = false;
+
+  Icon _eye(bool close) {
+    return Icon(close ? Icons.visibility_off : Icons.remove_red_eye);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(centerTitle: true),
+      body: FadeTransition(
+        opacity: _fadeAnimation,
+        child: SlideTransition(
+          position: _slideAnimation,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // 🌀 Animated Logo + Header
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeInOut,
+                    transform: Matrix4.translationValues(
+                      0,
+                      _isButtonPressed ? -5 : 0,
+                      0,
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          height: 140,
+                          width: 140,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color.fromRGBO(38, 1, 243, 1),
+                                Color.fromRGBO(23, 1, 223, 1),
+                                Color.fromRGBO(136, 2, 224, 1),
+                                Color.fromRGBO(231, 3, 220, 0.702),
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color.fromRGBO(79, 70, 229, 0.3),
+                                blurRadius: 24,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text(
+                              "🏃‍♂️",
+                              style: TextStyle(fontSize: 50),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          "Welcome Back",
+                          style: GoogleFonts.quicksand(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          "Sign in to track your performance",
+                          style: GoogleFonts.quicksand(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 50),
+
+                  _buildTextField("Email Address", user, Icons.email, false),
+
+                  const SizedBox(height: 15),
+
+                  _buildTextField("Password", pass, Icons.password, true),
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      const Spacer(),
+                      Text(
+                        "Forget Password ?",
+                        style: GoogleFonts.quicksand(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  GestureDetector(
+                    onTapDown: (_) => setState(() => _isButtonPressed = true),
+                    onTapUp: (_) => setState(() => _isButtonPressed = false),
+                    onTapCancel: () => setState(() => _isButtonPressed = false),
+                    child: AnimatedScale(
+                      scale: _isButtonPressed ? 0.95 : 1.0,
+                      duration: const Duration(milliseconds: 150),
+                      child: Container(
+                        height: 50,
+                        width: 350,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color.fromRGBO(38, 1, 243, 1),
+                              Color.fromRGBO(23, 1, 223, 1),
+                              Color.fromRGBO(136, 2, 224, 1),
+                              Color.fromRGBO(231, 3, 220, 0.702),
+                            ],
+                          ),
+                        ),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () async {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (context) => NavigationBarExample(),
+                              ),
+                            );
+                            if (user.text.trim().isNotEmpty &&
+                                pass.text.trim().isNotEmpty) {
+                              try {
+                                // await _firebaseAuthObj
+                                //     .signInWithEmailAndPassword(
+                                //       email: user.text,
+                                //       password: pass.text,
+                                //     );
+                                // Snackbarcls().showSnackBar(
+                                //   context,
+                                //   "Login Successfully",
+                                // );
+                                // user.clear();
+                                // pass.clear();
+                                // Navigator.of(context).pushReplacement(
+                                //   MaterialPageRoute(
+                                //     builder:
+                                //         (context) => NavigationBarExample(),
+                                //   ),
+                                // );
+                              } on FirebaseAuthException catch (error) {
+                                log("code:${error.code}");
+                                log("error:${error.message}");
+                              }
+                            }
+                          },
+                          child: const Text(
+                            "Log In",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Don't have an Account?",
+                        style: GoogleFonts.quicksand(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const SignupScreen(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          "  Sign up",
+                          style: GoogleFonts.quicksand(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField(
+    String hint,
+    TextEditingController controller,
+    IconData icon,
+    bool isPassword,
+  ) {
+    return TextField(
+      controller: controller,
+      obscureText: isPassword ? vis : false,
+      decoration: InputDecoration(
+        prefixIcon: Icon(icon),
+        suffixIcon:
+            isPassword
+                ? GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      vis = !vis;
+                    });
+                  },
+                  child: _eye(vis),
+                )
+                : null,
+        hintText: hint,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+    );
+  }
+}
+
+// import 'dart:developer';
+// import 'package:teatapp/HomeScreen.dart';
+// import 'package:teatapp/SignUp.dart';
+// import 'package:teatapp/snackbar.dart';
+// import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:flutter/material.dart';
+// import 'package:google_fonts/google_fonts.dart';
+
+// class LoginScreen extends StatefulWidget {
+//   const LoginScreen({super.key});
+
+//   @override
+//   State<LoginScreen> createState() => _LoginscreenState();
+// }
+
+// bool vis = true;
+
+// class _LoginscreenState extends State<LoginScreen> {
+//   TextEditingController user = TextEditingController();
+//   TextEditingController pass = TextEditingController();
+//   final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
+
+//   Icon _eye(bool close) {
+//     if (close) {
+//       return Icon(Icons.visibility_off);
+//     } else {
+//       return Icon(Icons.remove_red_eye);
+//     }
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(centerTitle: true),
+//       body: Container(
+//         child: Padding(
+//           padding: EdgeInsets.all(20),
+//           child: Column(
+//             mainAxisAlignment: MainAxisAlignment.center,
+//             children: [
+//               Row(
+//                 mainAxisAlignment: MainAxisAlignment.center,
+//                 children: [
+//                   Column(
+//                     children: [
+//                       Container(
+//                         height: 140,
+//                         width: 140,
+//                         decoration: BoxDecoration(
+//                           shape: BoxShape.rectangle,
+//                           borderRadius: BorderRadius.circular(20),
+//                           gradient: LinearGradient(
+//                             begin: Alignment.topLeft,
+//                             end: Alignment.bottomRight,
+//                             colors: [
+//                               Color.fromRGBO(38, 1, 243, 1),
+//                               Color.fromRGBO(23, 1, 223, 1),
+//                               Color.fromRGBO(136, 2, 224, 1),
+//                               Color.fromRGBO(231, 3, 220, 0.702),
+//                             ],
+//                           ),
+//                           boxShadow: [
+//                             BoxShadow(
+//                               color: Color.fromRGBO(79, 70, 229, 0.3),
+//                               blurRadius: 24,
+//                               offset: Offset(0, 8),
+//                             ),
+//                           ],
+//                         ),
+//                         child: Center(
+//                           child: Text("🏃‍♂️", style: TextStyle(fontSize: 50)),
+//                         ),
+//                       ),
+//                       Text(
+//                         "Welcome Back",
+//                         style: GoogleFonts.quicksand(
+//                           fontSize: 40,
+//                           fontWeight: FontWeight.w800,
+//                         ),
+//                       ),
+//                       Text(
+//                         "Sign in to track your performance",
+//                         style: GoogleFonts.quicksand(
+//                           fontSize: 20,
+//                           fontWeight: FontWeight.w600,
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ],
+//               ),
+//               SizedBox(height: 50),
+//               TextField(
+//                 controller: user,
+//                 decoration: InputDecoration(
+//                   prefixIcon: Icon(Icons.email),
+//                   hintText: "Email Address",
+//                   border: OutlineInputBorder(
+//                     borderRadius: BorderRadius.circular(20),
+//                     borderSide: BorderSide(style: BorderStyle.solid),
+//                   ),
+//                 ),
+//               ),
+//               SizedBox(height: 10),
+//               TextField(
+//                 controller: pass,
+//                 decoration: InputDecoration(
+//                   prefixIcon: Icon(Icons.password),
+//                   suffixIcon: GestureDetector(
+//                     onTap: () {
+//                       if (vis) {
+//                         vis = false;
+//                       } else {
+//                         vis = true;
+//                       }
+//                       setState(() {});
+//                     },
+//                     child: _eye(vis),
+//                   ),
+//                   hintText: "Password",
+//                   border: OutlineInputBorder(
+//                     borderRadius: BorderRadius.circular(20),
+//                     borderSide: BorderSide(style: BorderStyle.solid),
+//                   ),
+//                 ),
+//               ),
+//               SizedBox(height: 30),
+//               Row(
+//                 children: [
+//                   SizedBox(width: 250),
+//                   Text(
+//                     "Forget Password ?",
+//                     style: GoogleFonts.quicksand(
+//                       fontSize: 15,
+//                       fontWeight: FontWeight.w700,
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//               SizedBox(height: 30),
+//               Container(
+//                 height: 50,
+//                 width: 350,
+
+//                 decoration: BoxDecoration(
+//                   borderRadius: BorderRadius.circular(20),
+//                   gradient: LinearGradient(
+//                     colors: [
+//                       Color.fromRGBO(38, 1, 243, 1),
+//                       Color.fromRGBO(23, 1, 223, 1),
+//                       Color.fromRGBO(136, 2, 224, 1),
+//                       Color.fromRGBO(231, 3, 220, 0.702),
+//                     ],
+//                   ),
+//                 ),
+//                 child: ElevatedButton(
+//                   style: ElevatedButton.styleFrom(
+//                     backgroundColor: Colors.transparent,
+//                     shadowColor: Colors.transparent,
+//                     foregroundColor: Colors.white,
+//                   ),
+//                   onPressed: () async {
+//                     if (user.text.trim().isNotEmpty &&
+//                         pass.text.trim().isNotEmpty) {
+//                       try {
+//                         UserCredential userCredential = await _firebaseAuthObj
+//                             .signInWithEmailAndPassword(
+//                               email: user.text,
+//                               password: pass.text,
+//                             );
+//                         Snackbarcls().showSnackBar(
+//                           context,
+//                           "SignUp Succesfully",
+//                         );
+//                         user.clear();
+//                         pass.clear();
+//                         Navigator.of(context).pushReplacement(
+//                           MaterialPageRoute(
+//                             builder: (context) {
+//                               return HomeScreen();
+//                             },
+//                           ),
+//                         );
+//                       } on FirebaseAuthException catch (error) {
+//                         log("code:${error.code}");
+//                         log("error:${error.message}");
+//                       }
+//                     }
+//                   },
+
+//                   child: Text(
+//                     "Log In",
+//                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+//                   ),
+//                 ),
+//               ),
+//               Row(
+//                 mainAxisAlignment: MainAxisAlignment.center,
+//                 children: [
+//                   Text(
+//                     "Don't have an Account?",
+//                     style: GoogleFonts.quicksand(
+//                       fontSize: 16,
+//                       fontWeight: FontWeight.w700,
+//                     ),
+//                   ),
+
+//                   TextButton(
+//                     onPressed: () {
+//                       Navigator.of(context).push(
+//                         MaterialPageRoute(
+//                           builder: (context) {
+//                             return SignupScreen();
+//                           },
+//                         ),
+//                       );
+//                     },
+//                     child: Text(
+//                       "  Sign up",
+//                       style: GoogleFonts.quicksand(
+//                         fontSize: 17,
+//                         fontWeight: FontWeight.w700,
+//                       ),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

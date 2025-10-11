@@ -1,6 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
+import 'package:teatapp/Bar.dart';
+import 'package:teatapp/view/Coach/Analytics_overview.dart';
+import 'package:teatapp/view/Coach/Analytics_performance.dart';
+import 'package:teatapp/view/Coach/Scheduling.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +23,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //return MaterialApp(title: "TeAt", home: Player());
-    return MaterialApp(home: NavigationBarAdmin());
+    return MaterialApp(title: "TeAt", home: SessionSchedulingScreen());
   }
 }

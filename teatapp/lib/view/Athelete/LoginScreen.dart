@@ -92,7 +92,12 @@ class _LoginscreenState extends State<LoginScreen>
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                Color.fromRGBO(38, 1, 243, 1),
+                                Color.from(
+                                  alpha: 1,
+                                  red: 0.149,
+                                  green: 0.004,
+                                  blue: 0.953,
+                                ),
                                 Color.fromRGBO(23, 1, 223, 1),
                                 Color.fromRGBO(136, 2, 224, 1),
                                 Color.fromRGBO(231, 3, 220, 0.702),

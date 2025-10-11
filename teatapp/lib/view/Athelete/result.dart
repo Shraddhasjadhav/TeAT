@@ -208,7 +208,7 @@ class _Result_pageState extends State<Result_page> {
                         ),
                         Column(
                           children: [
-                            Container(
+                            SizedBox(
                               height: 600,
                               width: 600,
                               child: Padding(

@@ -2,7 +2,6 @@ import 'dart:developer';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 
 import 'package:teatapp/view/Athelete/SignUp.dart';
-import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';

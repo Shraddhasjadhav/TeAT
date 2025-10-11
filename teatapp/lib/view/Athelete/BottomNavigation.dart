@@ -1,5 +1,4 @@
 import 'package:teatapp/view/Athelete/Home_Page.dart';
-import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:teatapp/Model/sports_model.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';
 import 'package:teatapp/view/Athelete/result.dart';
 import 'package:teatapp/view/Athelete/upload.dart';

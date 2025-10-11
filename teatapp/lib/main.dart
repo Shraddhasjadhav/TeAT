@@ -1,10 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:teatapp/view/Athelete/splash.dart';
 import 'package:teatapp/view/Coach/Analytics_overview.dart';
-import 'package:teatapp/view/Coach/Analytics_performance.dart';
-import 'package:teatapp/view/Coach/Coach_home.dart';
-import 'package:teatapp/view/Coach/Player.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

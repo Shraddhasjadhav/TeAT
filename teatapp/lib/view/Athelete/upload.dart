@@ -24,6 +24,7 @@ class _Upload_videoState extends State<Upload_video> {
       });
   }
 
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -75,7 +76,7 @@ class _Upload_videoState extends State<Upload_video> {
                               padding: EdgeInsets.all(2),
                               color: Colors.white,
                             ),
-                            child: Container(
+                            child: SizedBox(
                               height: 400,
                               width: 400,
 

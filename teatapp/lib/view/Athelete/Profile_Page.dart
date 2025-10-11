@@ -42,7 +42,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   Row(
                     children: [
-                      Container(
+                      SizedBox(
                         height: 70,
                         width: 70,
                         child: ClipRRect(
@@ -270,7 +270,7 @@ class _AchievementCard extends StatelessWidget {
 class ReportCardWidget extends StatelessWidget {
   final ReportCard report;
 
-  const ReportCardWidget({required this.report});
+  const ReportCardWidget({super.key, required this.report});
 
   @override
   Widget build(BuildContext context) {

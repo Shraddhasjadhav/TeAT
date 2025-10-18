@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -119,7 +118,7 @@ class _SignupscreenState extends State<SignupScreen>
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          "Welcome ",
+                          "Welcome",
                           style: GoogleFonts.quicksand(
                             fontSize: 40,
                             fontWeight: FontWeight.w800,
@@ -137,90 +136,114 @@ class _SignupscreenState extends State<SignupScreen>
                   ),
                   const SizedBox(height: 40),
 
-                  // 📝 All TextFields
-                  _buildTextField("Name", name, Icons.person, "Full Name"),
-                  _buildTextField(
-                    "Date Of Birth",
-                    dob,
-                    Icons.calendar_month,
-                    "DOB",
+                  // 📝 All TextFields with Animated Opacity
+                  _animatedField(
+                    _buildTextField("Name", name, Icons.person, "Full Name"),
+                    0,
                   ),
-                  _buildTextField("Gender", sex, Icons.people, "Sex"),
-                  _buildTextField(
-                    "Mobile Number",
-                    mobile,
-                    Icons.phone,
-                    "Mobile No",
+                  _animatedField(
+                    _buildTextField(
+                      "Date Of Birth",
+                      dob,
+                      Icons.calendar_month,
+                      "DOB",
+                    ),
+                    1,
                   ),
-                  _buildTextField("Email", user, Icons.email, "Email Address"),
-                  _buildPasswordField(),
+                  _animatedField(
+                    _buildTextField("Gender", sex, Icons.people, "Sex"),
+                    2,
+                  ),
+                  _animatedField(
+                    _buildTextField(
+                      "Mobile Number",
+                      mobile,
+                      Icons.phone,
+                      "Mobile No",
+                    ),
+                    3,
+                  ),
+                  _animatedField(
+                    _buildTextField(
+                      "Email",
+                      user,
+                      Icons.email,
+                      "Email Address",
+                    ),
+                    4,
+                  ),
+                  _animatedField(_buildPasswordField(), 5),
 
                   const SizedBox(height: 30),
 
                   // ⚡ Animated SignUp Button
-                  GestureDetector(
-                    onTapDown: (_) => setState(() => _isButtonPressed = true),
-                    onTapUp: (_) => setState(() => _isButtonPressed = false),
-                    onTapCancel: () => setState(() => _isButtonPressed = false),
-                    child: AnimatedScale(
-                      scale: _isButtonPressed ? 0.95 : 1.0,
-                      duration: const Duration(milliseconds: 150),
-                      child: Container(
-                        height: 50,
-                        width: 350,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: const LinearGradient(
-                            colors: [
-                              Color.fromRGBO(38, 1, 243, 1),
-                              Color.fromRGBO(23, 1, 223, 1),
-                              Color.fromRGBO(136, 2, 224, 1),
-                              Color.fromRGBO(231, 3, 220, 0.702),
-                            ],
+                  _animatedField(
+                    GestureDetector(
+                      onTapDown: (_) => setState(() => _isButtonPressed = true),
+                      onTapUp: (_) => setState(() => _isButtonPressed = false),
+                      onTapCancel:
+                          () => setState(() => _isButtonPressed = false),
+                      child: AnimatedScale(
+                        scale: _isButtonPressed ? 0.95 : 1.0,
+                        duration: const Duration(milliseconds: 150),
+                        child: Container(
+                          height: 50,
+                          width: 350,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color.fromRGBO(38, 1, 243, 1),
+                                Color.fromRGBO(23, 1, 223, 1),
+                                Color.fromRGBO(136, 2, 224, 1),
+                                Color.fromRGBO(231, 3, 220, 0.702),
+                              ],
+                            ),
                           ),
-                        ),
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () async {
-                            if (user.text.trim().isNotEmpty &&
-                                pass.text.trim().isNotEmpty) {
-                              try {
-                                await _firebaseAuthObj
-                                    .createUserWithEmailAndPassword(
-                                      email: user.text,
-                                      password: pass.text,
-                                    );
-                                Snackbarcls().showSnackBar(
-                                  context,
-                                  "SignUp Successfully",
-                                );
-                                user.clear();
-                                pass.clear();
-                                Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (context) => LoginScreen(),
-                                  ),
-                                );
-                              } on FirebaseAuthException catch (error) {
-                                log("code:${error.code}");
-                                log("error:${error.message}");
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () async {
+                              if (user.text.trim().isNotEmpty &&
+                                  pass.text.trim().isNotEmpty) {
+                                try {
+                                  await _firebaseAuthObj
+                                      .createUserWithEmailAndPassword(
+                                        email: user.text,
+                                        password: pass.text,
+                                      );
+                                  Snackbarcls().showSnackBar(
+                                    context,
+                                    "SignUp Successfully",
+                                  );
+                                  user.clear();
+                                  pass.clear();
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (context) => LoginScreen(),
+                                    ),
+                                  );
+                                } on FirebaseAuthException catch (error) {
+                                  log("code:${error.code}");
+                                  log("error:${error.message}");
+                                }
                               }
-                            }
-                          },
-                          child: const Text(
-                            "Sign Up",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                            },
+                            child: const Text(
+                              "Sign Up",
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
+                    6,
                   ),
 
                   const SizedBox(height: 10),
@@ -259,6 +282,20 @@ class _SignupscreenState extends State<SignupScreen>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // ✨ Animated Field Wrapper
+  Widget _animatedField(Widget child, int index) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: Offset(0, 0.3 + index * 0.05),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut)),
+        child: child,
       ),
     );
   }

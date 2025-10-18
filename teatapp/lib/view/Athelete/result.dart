@@ -9,243 +9,136 @@ class Result_page extends StatefulWidget {
   State<Result_page> createState() => _Result_pageState();
 }
 
-class _Result_pageState extends State<Result_page> {
-  bool turn = false;
+class _Result_pageState extends State<Result_page>
+    with TickerProviderStateMixin {
+  late AnimationController _chartController;
+  late AnimationController _headerController;
+  late AnimationController _metricsController;
+
+  late Animation<double> _chartAnim;
+  late Animation<double> _headerFade;
+  late Animation<double> _metricsFade;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Chart animation
+    _chartController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    );
+    _chartAnim = CurvedAnimation(
+      parent: _chartController,
+      curve: Curves.elasticOut, // adds bounce effect
+    );
+
+    // Header fade-in & slide
+    _headerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _headerFade = CurvedAnimation(
+      parent: _headerController,
+      curve: Curves.easeOut,
+    );
+
+    // Metrics fade-in
+    _metricsController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _metricsFade = CurvedAnimation(
+      parent: _metricsController,
+      curve: Curves.easeInOut,
+    );
+
+    // Sequential animation start
+    Future.delayed(const Duration(milliseconds: 300), () {
+      _headerController.forward();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        _metricsController.forward();
+        _chartController.forward();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _chartController.dispose();
+    _headerController.dispose();
+    _metricsController.dispose();
+    super.dispose();
+  }
+
+  // Main UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.only(top: 60, left: 20, right: 18),
-          child: Stack(
+          padding: const EdgeInsets.only(top: 60, left: 20, right: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(color: Colors.transparent),
+              FadeTransition(
+                opacity: _headerFade,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(-0.2, 0),
+                    end: Offset.zero,
+                  ).animate(_headerFade),
+                  child: _buildHeader(),
+                ),
               ),
-              Column(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(color: Colors.transparent),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  "Analysis Results",
-                                  style: GoogleFonts.quicksand(
-                                    fontSize: 35,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  "Your performance breakdown",
-                                  style: GoogleFonts.quicksand(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(width: 60),
-                            Container(
-                              height: 32,
-                              width: 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.blue.shade100,
-                              ),
-                              child: Icon(Icons.ios_share),
-                            ),
-                            SizedBox(width: 10),
-                            Container(
-                              height: 32,
-                              width: 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.blue.shade100,
-                              ),
-                              child: Icon(
-                                Icons.download,
-                                color: Colors.deepPurpleAccent,
-                              ),
-                            ),
+              const SizedBox(height: 40),
+              FadeTransition(
+                opacity: _metricsFade,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.2),
+                    end: Offset.zero,
+                  ).animate(_metricsFade),
+                  child: _buildMetrics(),
+                ),
+              ),
+              const SizedBox(height: 30),
+              AnimatedBuilder(
+                animation: _chartAnim,
+                builder: (context, child) {
+                  return Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Container(
+                      height: 400,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color.fromRGBO(245, 245, 255, 1),
+                            Color.fromRGBO(250, 250, 255, 1),
                           ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        SizedBox(height: 40),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Key Matrics",
-                              style: GoogleFonts.quicksand(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.indigo.withOpacity(
+                              0.2 + 0.3 * _chartAnim.value,
                             ),
-                          ],
-                        ),
-                        SizedBox(height: 30),
-                        Row(
-                          children: [
-                            Container(
-                              height: 80,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                color: Colors.grey,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      width: 50,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        color: Colors.blue,
-                                      ),
-                                      child: Icon(
-                                        Icons.electric_bolt_sharp,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            Container(
-                              height: 80,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                color: Colors.grey,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      width: 50,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        color: Colors.blue,
-                                      ),
-                                      child: Icon(
-                                        Icons.electric_bolt_sharp,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Container(
-                              height: 80,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                color: Colors.grey,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      width: 50,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        color: Colors.blue,
-                                      ),
-                                      child: Icon(
-                                        Icons.electric_bolt_sharp,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            Container(
-                              height: 80,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                color: Colors.grey,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      width: 50,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(15),
-                                        color: Colors.blue,
-                                      ),
-                                      child: Icon(
-                                        Icons.electric_bolt_sharp,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Column(
-                          children: [
-                            SizedBox(
-                              height: 600,
-                              width: 600,
-                              child: Padding(
-                                padding: const EdgeInsets.all(20.0),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(22),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color.fromRGBO(245, 245, 255, 1),
-                                        Color.fromRGBO(250, 250, 255, 1),
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.indigo.withOpacity(0.15),
-                                        blurRadius: 10,
-                                        spreadRadius: 3,
-                                        offset: const Offset(0, 5),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: LineChart(_mainData()),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            blurRadius: 15 * _chartAnim.value,
+                            spreadRadius: 5 * _chartAnim.value,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: LineChart(_mainData(_chartAnim.value)),
+                      ),
                     ),
-                  ),
-                ],
+                  );
+                },
               ),
             ],
           ),
@@ -254,7 +147,136 @@ class _Result_pageState extends State<Result_page> {
     );
   }
 
-  LineChartData _mainData() {
+  // Header
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Analysis Results",
+              style: GoogleFonts.quicksand(
+                fontSize: 35,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              "Your performance breakdown",
+              style: GoogleFonts.quicksand(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const Spacer(),
+        _circleIcon(Icons.ios_share),
+        const SizedBox(width: 10),
+        _circleIcon(Icons.download, color: Colors.deepPurpleAccent),
+      ],
+    );
+  }
+
+  // Icon
+  Widget _circleIcon(IconData icon, {Color? color}) {
+    return Container(
+      height: 32,
+      width: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.blue.shade100,
+      ),
+      child: Icon(icon, color: color ?? Colors.black),
+    );
+  }
+
+  // Metrics
+  Widget _buildMetrics() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Key Metrics",
+          style: GoogleFonts.quicksand(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 30),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: List.generate(
+            4,
+            (index) => AnimatedBuilder(
+              animation: _metricsFade,
+              builder: (context, child) {
+                final slideOffset = 40.0 * (1 - _metricsFade.value);
+                return Transform.translate(
+                  offset: Offset(slideOffset, 0),
+                  child: Opacity(
+                    opacity: _metricsFade.value,
+                    child: Container(
+                      height: 80,
+                      width: 180,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10.0),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 50,
+                              width: 50,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: Colors.blue,
+                              ),
+                              child: const Icon(
+                                Icons.electric_bolt_sharp,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              "Metric ${index + 1}",
+                              style: GoogleFonts.quicksand(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Chart Data
+  LineChartData _mainData(double progress) {
+    final baseSpots = [
+      FlSpot(0, 3),
+      FlSpot(1, 4),
+      FlSpot(2, 6),
+      FlSpot(3, 5),
+      FlSpot(4, 7),
+      FlSpot(5, 6.5),
+      FlSpot(6, 8),
+    ];
+
+    final animatedSpots =
+        baseSpots.map((spot) => FlSpot(spot.x, spot.y * progress)).toList();
+
     return LineChartData(
       minX: 0,
       maxX: 6,
@@ -265,12 +287,12 @@ class _Result_pageState extends State<Result_page> {
         drawVerticalLine: true,
         horizontalInterval: 2,
         verticalInterval: 1,
-        getDrawingHorizontalLine: (value) {
-          return FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1);
-        },
-        getDrawingVerticalLine: (value) {
-          return FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1);
-        },
+        getDrawingHorizontalLine:
+            (value) =>
+                FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1),
+        getDrawingVerticalLine:
+            (value) =>
+                FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1),
       ),
       borderData: FlBorderData(
         show: true,
@@ -278,15 +300,9 @@ class _Result_pageState extends State<Result_page> {
       ),
       titlesData: FlTitlesData(
         bottomTitles: AxisTitles(
-          axisNameWidget: const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              "Days of Week",
-              style: TextStyle(
-                color: Colors.indigo,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          axisNameWidget: Text(
+            "Days of Week",
+            style: TextStyle(color: Colors.indigo, fontWeight: FontWeight.w600),
           ),
           sideTitles: SideTitles(
             showTitles: true,
@@ -328,15 +344,7 @@ class _Result_pageState extends State<Result_page> {
       ),
       lineBarsData: [
         LineChartBarData(
-          spots: const [
-            FlSpot(0, 3),
-            FlSpot(1, 4),
-            FlSpot(2, 6),
-            FlSpot(3, 5),
-            FlSpot(4, 7),
-            FlSpot(5, 6.5),
-            FlSpot(6, 8),
-          ],
+          spots: animatedSpots,
           isCurved: true,
           barWidth: 4,
           gradient: const LinearGradient(
@@ -373,3 +381,379 @@ class _Result_pageState extends State<Result_page> {
     );
   }
 }
+
+// import 'package:fl_chart/fl_chart.dart';
+// import 'package:flutter/material.dart';
+// import 'package:google_fonts/google_fonts.dart';
+
+// class Result_page extends StatefulWidget {
+//   const Result_page({super.key});
+
+//   @override
+//   State<Result_page> createState() => _Result_pageState();
+// }
+
+// class _Result_pageState extends State<Result_page> {
+//   bool turn = false;
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       body: SingleChildScrollView(
+//         child: Padding(
+//           padding: EdgeInsets.only(top: 60, left: 20, right: 18),
+//           child: Stack(
+//             children: [
+//               DecoratedBox(
+//                 decoration: BoxDecoration(color: Colors.transparent),
+//               ),
+//               Column(
+//                 children: [
+//                   Container(
+//                     decoration: BoxDecoration(color: Colors.transparent),
+//                     child: Column(
+//                       children: [
+//                         Row(
+//                           children: [
+//                             Column(
+//                               children: [
+//                                 Text(
+//                                   "Analysis Results",
+//                                   style: GoogleFonts.quicksand(
+//                                     fontSize: 35,
+//                                     fontWeight: FontWeight.w700,
+//                                   ),
+//                                 ),
+//                                 Text(
+//                                   "Your performance breakdown",
+//                                   style: GoogleFonts.quicksand(
+//                                     fontSize: 15,
+//                                     fontWeight: FontWeight.w600,
+//                                   ),
+//                                 ),
+//                               ],
+//                             ),
+//                             SizedBox(width: 60),
+//                             Container(
+//                               height: 32,
+//                               width: 32,
+//                               decoration: BoxDecoration(
+//                                 shape: BoxShape.circle,
+//                                 color: Colors.blue.shade100,
+//                               ),
+//                               child: Icon(Icons.ios_share),
+//                             ),
+//                             SizedBox(width: 10),
+//                             Container(
+//                               height: 32,
+//                               width: 32,
+//                               decoration: BoxDecoration(
+//                                 shape: BoxShape.circle,
+//                                 color: Colors.blue.shade100,
+//                               ),
+//                               child: Icon(
+//                                 Icons.download,
+//                                 color: Colors.deepPurpleAccent,
+//                               ),
+//                             ),
+//                           ],
+//                         ),
+//                         SizedBox(height: 40),
+//                         Row(
+//                           mainAxisAlignment: MainAxisAlignment.start,
+//                           children: [
+//                             Text(
+//                               "Key Matrics",
+//                               style: GoogleFonts.quicksand(
+//                                 fontSize: 18,
+//                                 fontWeight: FontWeight.bold,
+//                               ),
+//                             ),
+//                           ],
+//                         ),
+//                         SizedBox(height: 30),
+//                         Row(
+//                           children: [
+//                             Container(
+//                               height: 80,
+//                               width: 200,
+//                               decoration: BoxDecoration(
+//                                 color: Colors.grey,
+//                                 borderRadius: BorderRadius.circular(20),
+//                               ),
+//                               child: Padding(
+//                                 padding: const EdgeInsets.all(10.0),
+//                                 child: Row(
+//                                   children: [
+//                                     Container(
+//                                       height: 50,
+//                                       width: 50,
+//                                       decoration: BoxDecoration(
+//                                         borderRadius: BorderRadius.circular(15),
+//                                         color: Colors.blue,
+//                                       ),
+//                                       child: Icon(
+//                                         Icons.electric_bolt_sharp,
+//                                         color: Colors.white,
+//                                       ),
+//                                     ),
+//                                   ],
+//                                 ),
+//                               ),
+//                             ),
+//                             SizedBox(width: 10),
+//                             Container(
+//                               height: 80,
+//                               width: 200,
+//                               decoration: BoxDecoration(
+//                                 color: Colors.grey,
+//                                 borderRadius: BorderRadius.circular(20),
+//                               ),
+//                               child: Padding(
+//                                 padding: const EdgeInsets.all(10.0),
+//                                 child: Row(
+//                                   children: [
+//                                     Container(
+//                                       height: 50,
+//                                       width: 50,
+//                                       decoration: BoxDecoration(
+//                                         borderRadius: BorderRadius.circular(15),
+//                                         color: Colors.blue,
+//                                       ),
+//                                       child: Icon(
+//                                         Icons.electric_bolt_sharp,
+//                                         color: Colors.white,
+//                                       ),
+//                                     ),
+//                                   ],
+//                                 ),
+//                               ),
+//                             ),
+//                           ],
+//                         ),
+//                         SizedBox(height: 10),
+//                         Row(
+//                           children: [
+//                             Container(
+//                               height: 80,
+//                               width: 200,
+//                               decoration: BoxDecoration(
+//                                 color: Colors.grey,
+//                                 borderRadius: BorderRadius.circular(20),
+//                               ),
+//                               child: Padding(
+//                                 padding: const EdgeInsets.all(10.0),
+//                                 child: Row(
+//                                   children: [
+//                                     Container(
+//                                       height: 50,
+//                                       width: 50,
+//                                       decoration: BoxDecoration(
+//                                         borderRadius: BorderRadius.circular(15),
+//                                         color: Colors.blue,
+//                                       ),
+//                                       child: Icon(
+//                                         Icons.electric_bolt_sharp,
+//                                         color: Colors.white,
+//                                       ),
+//                                     ),
+//                                   ],
+//                                 ),
+//                               ),
+//                             ),
+//                             SizedBox(width: 10),
+//                             Container(
+//                               height: 80,
+//                               width: 200,
+//                               decoration: BoxDecoration(
+//                                 color: Colors.grey,
+//                                 borderRadius: BorderRadius.circular(20),
+//                               ),
+//                               child: Padding(
+//                                 padding: const EdgeInsets.all(10.0),
+//                                 child: Row(
+//                                   children: [
+//                                     Container(
+//                                       height: 50,
+//                                       width: 50,
+//                                       decoration: BoxDecoration(
+//                                         borderRadius: BorderRadius.circular(15),
+//                                         color: Colors.blue,
+//                                       ),
+//                                       child: Icon(
+//                                         Icons.electric_bolt_sharp,
+//                                         color: Colors.white,
+//                                       ),
+//                                     ),
+//                                   ],
+//                                 ),
+//                               ),
+//                             ),
+//                           ],
+//                         ),
+//                         Column(
+//                           children: [
+//                             SizedBox(
+//                               height: 600,
+//                               width: 600,
+//                               child: Padding(
+//                                 padding: const EdgeInsets.all(20.0),
+//                                 child: Container(
+//                                   decoration: BoxDecoration(
+//                                     borderRadius: BorderRadius.circular(22),
+//                                     gradient: const LinearGradient(
+//                                       colors: [
+//                                         Color.fromRGBO(245, 245, 255, 1),
+//                                         Color.fromRGBO(250, 250, 255, 1),
+//                                       ],
+//                                       begin: Alignment.topLeft,
+//                                       end: Alignment.bottomRight,
+//                                     ),
+//                                     boxShadow: [
+//                                       BoxShadow(
+//                                         color: Colors.indigo.withOpacity(0.15),
+//                                         blurRadius: 10,
+//                                         spreadRadius: 3,
+//                                         offset: const Offset(0, 5),
+//                                       ),
+//                                     ],
+//                                   ),
+//                                   child: Padding(
+//                                     padding: const EdgeInsets.all(16.0),
+//                                     child: LineChart(_mainData()),
+//                                   ),
+//                                 ),
+//                               ),
+//                             ),
+//                           ],
+//                         ),
+//                       ],
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+//   LineChartData _mainData() {
+//     return LineChartData(
+//       minX: 0,
+//       maxX: 6,
+//       minY: 0,
+//       maxY: 10,
+//       gridData: FlGridData(
+//         show: true,
+//         drawVerticalLine: true,
+//         horizontalInterval: 2,
+//         verticalInterval: 1,
+//         getDrawingHorizontalLine: (value) {
+//           return FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1);
+//         },
+//         getDrawingVerticalLine: (value) {
+//           return FlLine(color: Colors.indigo.withOpacity(0.1), strokeWidth: 1);
+//         },
+//       ),
+//       borderData: FlBorderData(
+//         show: true,
+//         border: Border.all(color: Colors.indigo.withOpacity(0.3)),
+//       ),
+//       titlesData: FlTitlesData(
+//         bottomTitles: AxisTitles(
+//           axisNameWidget: const Padding(
+//             padding: EdgeInsets.only(top: 8),
+//             child: Text(
+//               "Days of Week",
+//               style: TextStyle(
+//                 color: Colors.indigo,
+//                 fontWeight: FontWeight.w600,
+//               ),
+//             ),
+//           ),
+//           sideTitles: SideTitles(
+//             showTitles: true,
+//             reservedSize: 40,
+//             getTitlesWidget: (value, meta) {
+//               const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+//               if (value.toInt() < labels.length) {
+//                 return Text(
+//                   labels[value.toInt()],
+//                   style: const TextStyle(color: Colors.indigo, fontSize: 12),
+//                 );
+//               }
+//               return const Text('');
+//             },
+//           ),
+//         ),
+//         leftTitles: AxisTitles(
+//           axisNameWidget: const Padding(
+//             padding: EdgeInsets.only(right: 8),
+//             child: Text(
+//               "Score",
+//               style: TextStyle(
+//                 color: Colors.indigo,
+//                 fontWeight: FontWeight.w600,
+//               ),
+//             ),
+//           ),
+//           sideTitles: SideTitles(
+//             showTitles: true,
+//             reservedSize: 40,
+//             getTitlesWidget: (value, meta) {
+//               return Text(
+//                 value.toInt().toString(),
+//                 style: const TextStyle(color: Colors.indigo, fontSize: 12),
+//               );
+//             },
+//           ),
+//         ),
+//       ),
+//       lineBarsData: [
+//         LineChartBarData(
+//           spots: const [
+//             FlSpot(0, 3),
+//             FlSpot(1, 4),
+//             FlSpot(2, 6),
+//             FlSpot(3, 5),
+//             FlSpot(4, 7),
+//             FlSpot(5, 6.5),
+//             FlSpot(6, 8),
+//           ],
+//           isCurved: true,
+//           barWidth: 4,
+//           gradient: const LinearGradient(
+//             colors: [
+//               Color.fromRGBO(79, 70, 229, 1),
+//               Color.fromRGBO(181, 93, 221, 1),
+//             ],
+//             begin: Alignment.topLeft,
+//             end: Alignment.bottomRight,
+//           ),
+//           belowBarData: BarAreaData(
+//             show: true,
+//             gradient: LinearGradient(
+//               colors: [
+//                 const Color.fromRGBO(79, 70, 229, 1).withOpacity(0.25),
+//                 const Color.fromRGBO(181, 93, 221, 1).withOpacity(0.05),
+//               ],
+//               begin: Alignment.topCenter,
+//               end: Alignment.bottomCenter,
+//             ),
+//           ),
+//           dotData: FlDotData(
+//             show: true,
+//             getDotPainter:
+//                 (spot, percent, barData, index) => FlDotCirclePainter(
+//                   radius: 4,
+//                   color: Colors.white,
+//                   strokeWidth: 3,
+//                   strokeColor: Colors.indigo,
+//                 ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }

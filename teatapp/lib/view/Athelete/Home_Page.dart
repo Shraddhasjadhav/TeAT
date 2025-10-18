@@ -12,8 +12,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
+class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final List<Color> gradientColors = [
     const Color.fromRGBO(38, 1, 243, 1),
     const Color.fromRGBO(23, 1, 223, 1),
@@ -58,7 +57,7 @@ class _HomePageState extends State<HomePage>
       });
     });
 
-    gradientTimer = Timer.periodic(const Duration(seconds: 6), (timer) {
+    gradientTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       setState(() {
         currentGradientIndex =
             (currentGradientIndex + 1) % (gradientColors.length - 1);
@@ -81,7 +80,7 @@ class _HomePageState extends State<HomePage>
         children: [
           // 🌈 Animated Gradient Background
           AnimatedContainer(
-            duration: const Duration(seconds: 3),
+            duration: const Duration(milliseconds: 2000),
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               gradient: LinearGradient(

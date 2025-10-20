@@ -18,6 +18,7 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
     'Tennis',
     'Swimming',
   ];
+
   final List<String> levels = [
     'All Levels',
     'Beginner',
@@ -78,6 +79,16 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Apply filtering based on dropdown selections
+    final filteredPlayers =
+        players.where((p) {
+          final matchesSport =
+              selectedSport == 'All Sports' || p['sport'] == selectedSport;
+          final matchesLevel =
+              selectedLevel == 'All Levels' || p['level'] == selectedLevel;
+          return matchesSport && matchesLevel;
+        }).toList();
+
     return Scaffold(
       backgroundColor: const Color(0xFF6B00F7),
       body: SafeArea(
@@ -119,6 +130,8 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
                       color: Colors.white.withOpacity(0.9),
                     ),
                     const SizedBox(width: 12),
+
+                    // === Sport Dropdown ===
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: selectedSport,
@@ -149,6 +162,8 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
                       ),
                     ),
                     const SizedBox(width: 10),
+
+                    // === Level Dropdown ===
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: selectedLevel,
@@ -184,28 +199,41 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
 
               const SizedBox(height: 16),
 
-              // ===== SCROLLABLE PLAYER CARDS =====
+              // ===== FILTERED PLAYER CARDS =====
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children:
-                        players
-                            .map(
-                              (p) => Padding(
-                                padding: const EdgeInsets.only(bottom: 16.0),
-                                child: PlayerCard(
-                                  name: p['name'],
-                                  sport: p['sport'],
-                                  level: p['level'],
-                                  score: p['score'],
-                                  improvement: p['improvement'],
-                                  improved: p['improved'],
-                                ),
-                              ),
-                            )
-                            .toList(),
-                  ),
-                ),
+                child:
+                    filteredPlayers.isEmpty
+                        ? const Center(
+                          child: Text(
+                            "No players found",
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                            ),
+                          ),
+                        )
+                        : SingleChildScrollView(
+                          child: Column(
+                            children:
+                                filteredPlayers
+                                    .map(
+                                      (p) => Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 16.0,
+                                        ),
+                                        child: PlayerCard(
+                                          name: p['name'],
+                                          sport: p['sport'],
+                                          level: p['level'],
+                                          score: p['score'],
+                                          improvement: p['improvement'],
+                                          improved: p['improved'],
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                          ),
+                        ),
               ),
             ],
           ),
@@ -265,7 +293,7 @@ class PlayerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
+          // ===== HEADER ROW =====
           Row(
             children: [
               CircleAvatar(
@@ -308,7 +336,7 @@ class PlayerCard extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // Score Bar
+          // ===== SCORE BAR =====
           const Text("Current Score", style: TextStyle(color: Colors.black54)),
           const SizedBox(height: 4),
           Stack(
@@ -334,7 +362,7 @@ class PlayerCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          // Score + Improvement
+          // ===== SCORE + IMPROVEMENT =====
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

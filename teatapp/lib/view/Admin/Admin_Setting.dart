@@ -13,91 +13,99 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF6200EA),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "System Settings",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF6200EE), Color(0xFF9C27B0)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "System Settings",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Appearance Section
-              _buildSettingsSection(
-                title: "Appearance",
-                description: "Customize the look and feel",
-                icon: Icons.color_lens,
-                options: [
-                  _buildSwitchOption("Light Mode", "Use light theme"),
-                  _buildSwitchOption("Dark Mode", "Use dark theme"),
-                ],
-              ),
+                // Appearance Section
+                _buildSettingsSection(
+                  title: "Appearance",
+                  description: "Customize the look and feel",
+                  icon: Icons.color_lens,
+                  options: [
+                    _buildSwitchOption("Light Mode", "Use light theme"),
+                    _buildSwitchOption("Dark Mode", "Use dark theme"),
+                  ],
+                ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Data Management Section
-              _buildSettingsSection(
-                title: "Data Management",
-                description: "Manage data sync and backups",
-                icon: Icons.storage_rounded,
-                options: [
-                  _buildSwitchOption(
-                    "Auto Backup",
-                    "Automatically backup data daily",
-                  ),
-                  _buildSwitchOption("Data Sync", "Sync data across devices"),
-                  _buildDropdownOption(
-                    "Backup Frequency",
-                    backupFrequency,
-                  ), // 👈 dynamic value
-                  _buildButton("Backup Now"),
-                ],
-              ),
+                // Data Management Section
+                _buildSettingsSection(
+                  title: "Data Management",
+                  description: "Manage data sync and backups",
+                  icon: Icons.storage_rounded,
+                  options: [
+                    _buildSwitchOption(
+                      "Auto Backup",
+                      "Automatically backup data daily",
+                    ),
+                    _buildSwitchOption("Data Sync", "Sync data across devices"),
+                    _buildDropdownOption(
+                      "Backup Frequency",
+                      backupFrequency,
+                    ), // 👈 dynamic value
+                    _buildButton("Backup Now"),
+                  ],
+                ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Permissions & Security Section
-              _buildSettingsSection(
-                title: "Permissions & Security",
-                description: "Manage access controls",
-                icon: Icons.security_rounded,
-                options: [
-                  _buildSwitchOption(
-                    "Two-Factor Authentication",
-                    "Add extra security layer",
-                  ),
-                  _buildSwitchOption(
-                    "Email Notifications",
-                    "Get security alerts via email",
-                  ),
-                  _buildSwitchOption(
-                    "Login Alerts",
-                    "Alert on new device login",
-                  ),
-                ],
-              ),
+                // Permissions & Security Section
+                _buildSettingsSection(
+                  title: "Permissions & Security",
+                  description: "Manage access controls",
+                  icon: Icons.security_rounded,
+                  options: [
+                    _buildSwitchOption(
+                      "Two-Factor Authentication",
+                      "Add extra security layer",
+                    ),
+                    _buildSwitchOption(
+                      "Email Notifications",
+                      "Get security alerts via email",
+                    ),
+                    _buildSwitchOption(
+                      "Login Alerts",
+                      "Alert on new device login",
+                    ),
+                  ],
+                ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Admin Accounts Section
-              _buildSettingsSection(
-                title: "Admin Accounts",
-                description: "Manage admin users",
-                icon: Icons.group_outlined,
-                options: [
-                  _buildAdminOption("Admin User", "admin@teat.com"),
-                  _buildOutlinedButton("Add New Admin"),
-                ],
-              ),
-            ],
+                // Admin Accounts Section
+                _buildSettingsSection(
+                  title: "Admin Accounts",
+                  description: "Manage admin users",
+                  icon: Icons.group_outlined,
+                  options: [
+                    _buildAdminOption("Admin User", "admin@teat.com"),
+                    _buildOutlinedButton("Add New Admin"),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

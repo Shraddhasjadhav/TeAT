@@ -8,6 +8,9 @@ class AdminUserPage extends StatefulWidget {
 }
 
 class _AdminUserPageState extends State<AdminUserPage> {
+  final TextEditingController _searchController = TextEditingController();
+  String searchQuery = '';
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -35,7 +38,6 @@ class _AdminUserPageState extends State<AdminUserPage> {
                     ),
                   ),
                 ),
-                // Tab Bar with white background and gradient indicator
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
@@ -60,6 +62,12 @@ class _AdminUserPageState extends State<AdminUserPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value.toLowerCase();
+                      });
+                    },
                     decoration: InputDecoration(
                       hintText: "Search by name or email...",
                       fillColor: Colors.white,
@@ -74,60 +82,45 @@ class _AdminUserPageState extends State<AdminUserPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-
-                // Gradient Button aligned with table width
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: SizedBox(
                     width: double.infinity,
                     height: 45,
                     child: ElevatedButton(
-                      onPressed: () {
-                        // TODO: Add user creation logic
-                      },
+                      onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(
-                          0xFF7F00FF,
-                        ), // Single solid color
+                        backgroundColor: const Color(0xFF7F00FF),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
-                        ), // Allow gradient container to show
-
-                        padding: EdgeInsets.zero,
+                        ),
                         elevation: 0,
                       ),
-                      child: Ink(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Container(
-                          alignment: Alignment.center,
-                          constraints: const BoxConstraints(minHeight: 45),
-                          child: const Text(
-                            "Add New User",
-                            style: TextStyle(fontSize: 16, color: Colors.white),
-                          ),
-                        ),
+                      child: const Text(
+                        "Add New User",
+                        style: TextStyle(fontSize: 16, color: Colors.white),
                       ),
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    height: 350,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                        bottom: Radius.circular(20),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(20),
+                          bottom: Radius.circular(20),
+                        ),
                       ),
-                    ),
-                    child: SizedBox(
-                      height: 400, // Fixed height here
-                      child: TabBarView(children: [ClientList(), CoachList()]),
+                      child: TabBarView(
+                        children: [
+                          ClientList(searchQuery: searchQuery),
+                          CoachList(searchQuery: searchQuery),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -140,8 +133,11 @@ class _AdminUserPageState extends State<AdminUserPage> {
   }
 }
 
-// --------------------- Clients Tab ---------------------
+// --------------------- Clients ---------------------
 class ClientList extends StatelessWidget {
+  final String searchQuery;
+  ClientList({super.key, required this.searchQuery});
+
   final List<Map<String, String>> clients = [
     {'name': 'Alex Thompson', 'email': 'alex.t@email.com', 'status': 'Active'},
     {
@@ -158,16 +154,20 @@ class ClientList extends StatelessWidget {
     },
   ];
 
-  ClientList({super.key});
-
   @override
   Widget build(BuildContext context) {
+    final filtered =
+        clients.where((c) {
+          final name = c['name']!.toLowerCase();
+          final email = c['email']!.toLowerCase();
+          return name.contains(searchQuery) || email.contains(searchQuery);
+        }).toList();
+
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: clients.length + 2, // +2 for header and divider
+      itemCount: filtered.length + 2,
       itemBuilder: (context, index) {
         if (index == 0) {
-          // Header Row
           return const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
@@ -199,7 +199,7 @@ class ClientList extends StatelessWidget {
         } else if (index == 1) {
           return const Divider();
         } else {
-          final client = clients[index - 2];
+          final client = filtered[index - 2];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
@@ -216,16 +216,11 @@ class ClientList extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            client['name']!,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
+                          _highlightedText(client['name']!, searchQuery),
+                          _highlightedText(
                             client['email']!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                            ),
+                            searchQuery,
+                            isEmail: true,
                           ),
                         ],
                       ),
@@ -240,9 +235,7 @@ class ClientList extends StatelessWidget {
                   flex: 1,
                   child: IconButton(
                     icon: const Icon(Icons.more_vert),
-                    onPressed: () {
-                      // TODO: Add actions like edit, block, etc.
-                    },
+                    onPressed: () {},
                   ),
                 ),
               ],
@@ -252,10 +245,58 @@ class ClientList extends StatelessWidget {
       },
     );
   }
+
+  Widget _highlightedText(String text, String query, {bool isEmail = false}) {
+    if (query.isEmpty || !text.toLowerCase().contains(query)) {
+      return Text(
+        text,
+        style: TextStyle(
+          fontSize: isEmail ? 12 : 14,
+          color: isEmail ? Colors.grey : Colors.black,
+        ),
+      );
+    }
+
+    final start = text.toLowerCase().indexOf(query);
+    final end = start + query.length;
+
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: text.substring(0, start),
+            style: TextStyle(
+              fontSize: isEmail ? 12 : 14,
+              color: isEmail ? Colors.grey : Colors.black,
+            ),
+          ),
+          TextSpan(
+            text: text.substring(start, end),
+            style: TextStyle(
+              backgroundColor: Colors.yellowAccent,
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+              fontSize: isEmail ? 12 : 14,
+            ),
+          ),
+          TextSpan(
+            text: text.substring(end),
+            style: TextStyle(
+              fontSize: isEmail ? 12 : 14,
+              color: isEmail ? Colors.grey : Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-// --------------------- Coaches Tab ---------------------
+// --------------------- Coaches ---------------------
 class CoachList extends StatelessWidget {
+  final String searchQuery;
+  CoachList({super.key, required this.searchQuery});
+
   final List<Map<String, dynamic>> coaches = [
     {
       'name': 'John Smith',
@@ -289,16 +330,20 @@ class CoachList extends StatelessWidget {
     },
   ];
 
-  CoachList({super.key});
-
   @override
   Widget build(BuildContext context) {
+    final filtered =
+        coaches.where((c) {
+          final name = c['name'].toLowerCase();
+          final email = c['email'].toLowerCase();
+          return name.contains(searchQuery) || email.contains(searchQuery);
+        }).toList();
+
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: coaches.length + 2, // +2 for header and divider
+      itemCount: filtered.length + 2,
       itemBuilder: (context, index) {
         if (index == 0) {
-          // Header Row
           return const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
@@ -327,7 +372,7 @@ class CoachList extends StatelessWidget {
                 Expanded(
                   flex: 1,
                   child: Text(
-                    'Actions',
+                    'Action',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -337,7 +382,7 @@ class CoachList extends StatelessWidget {
         } else if (index == 1) {
           return const Divider();
         } else {
-          final coach = coaches[index - 2];
+          final coach = filtered[index - 2];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
@@ -354,16 +399,11 @@ class CoachList extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            coach['name'],
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
+                          _highlightedText(coach['name'], searchQuery),
+                          _highlightedText(
                             coach['email'],
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
-                            ),
+                            searchQuery,
+                            isEmail: true,
                           ),
                         ],
                       ),
@@ -382,9 +422,7 @@ class CoachList extends StatelessWidget {
                   flex: 1,
                   child: IconButton(
                     icon: const Icon(Icons.more_vert),
-                    onPressed: () {
-                      // TODO: Add actions like edit, block, etc.
-                    },
+                    onPressed: () {},
                   ),
                 ),
               ],
@@ -394,9 +432,54 @@ class CoachList extends StatelessWidget {
       },
     );
   }
+
+  Widget _highlightedText(String text, String query, {bool isEmail = false}) {
+    if (query.isEmpty || !text.toLowerCase().contains(query)) {
+      return Text(
+        text,
+        style: TextStyle(
+          fontSize: isEmail ? 12 : 14,
+          color: isEmail ? Colors.grey : Colors.black,
+        ),
+      );
+    }
+
+    final start = text.toLowerCase().indexOf(query);
+    final end = start + query.length;
+
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: text.substring(0, start),
+            style: TextStyle(
+              fontSize: isEmail ? 12 : 14,
+              color: isEmail ? Colors.grey : Colors.black,
+            ),
+          ),
+          TextSpan(
+            text: text.substring(start, end),
+            style: TextStyle(
+              backgroundColor: Colors.yellowAccent,
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+              fontSize: isEmail ? 12 : 14,
+            ),
+          ),
+          TextSpan(
+            text: text.substring(end),
+            style: TextStyle(
+              fontSize: isEmail ? 12 : 14,
+              color: isEmail ? Colors.grey : Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-// --------------------- Status Badge Widget ---------------------
+// --------------------- Status Badge ---------------------
 class StatusBadge extends StatelessWidget {
   final String status;
 
@@ -410,7 +493,6 @@ class StatusBadge extends StatelessWidget {
             : status == "Blocked"
             ? Colors.red[100]!
             : Colors.grey[300]!;
-
     Color textColor =
         status == "Active"
             ? Colors.green[800]!

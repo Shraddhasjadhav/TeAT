@@ -20,6 +20,8 @@ class _SettingPageState extends State<SettingPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          SizedBox(height: 50),
+
           /// Title and Subtitle
           const Text(
             "Settings",

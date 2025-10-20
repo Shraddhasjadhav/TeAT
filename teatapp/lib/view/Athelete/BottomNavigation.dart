@@ -56,10 +56,6 @@ class _NavigationBarExampleState extends State<NavigationBarExample> {
             label: "Sports",
           ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_applications_outlined),
-            label: "Setting",
-          ),
         ],
       ),
     );

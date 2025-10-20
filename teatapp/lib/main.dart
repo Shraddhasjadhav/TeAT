@@ -1,13 +1,16 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:teatapp/Bar.dart';
+import 'package:teatapp/view/Admin/Admin_User_Page.dart';
 import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
-import 'package:teatapp/view/Athelete/BottomNavigation.dart';
-import 'package:teatapp/view/Athelete/LoginScreen.dart';
+import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/splash.dart';
 import 'package:teatapp/view/Coach/Analytics_overview.dart';
 import 'package:teatapp/view/Coach/Analytics_performance.dart';
+import 'package:teatapp/view/Coach/Coach_home.dart';
+import 'package:teatapp/view/Coach/Setting_coach.dart';
 import 'package:teatapp/view/Coach/Scheduling.dart';
+import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

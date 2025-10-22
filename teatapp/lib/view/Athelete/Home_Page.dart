@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:teatapp/view/Athelete/ChatBot.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';
 import 'package:teatapp/view/Athelete/result.dart';
 import 'package:teatapp/view/Athelete/upload.dart';
@@ -293,7 +294,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       floatingActionButton: FloatingActionButton(
         heroTag: "bottomFAB",
         backgroundColor: Colors.black,
-        onPressed: () {},
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) {
+                return ChatBotPage();
+              },
+            ),
+          );
+        },
         child: const Icon(Icons.android_outlined, color: Colors.deepPurple),
       ),
     );

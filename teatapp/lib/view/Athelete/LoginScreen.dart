@@ -5,6 +5,8 @@ import 'package:teatapp/view/Athelete/SignUp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:teatapp/view/Coach/Coach_home.dart';
+import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -367,7 +369,7 @@ class _LoginscreenState extends State<LoginScreen>
                                             MaterialPageRoute(
                                               builder:
                                                   (context) =>
-                                                      NavigationBarExample(),
+                                                      CoachBottomnavigationbar(),
                                             ),
                                           );
                                         }
@@ -375,7 +377,7 @@ class _LoginscreenState extends State<LoginScreen>
                                         log("code:${error.code}");
                                         log("error:${error.message}");
                                       }
-                                      setState(){}
+                                      setState() {}
                                     }
                                   },
                                   child: Text(

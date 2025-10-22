@@ -1,3 +1,5 @@
+// ignore_for_file: non_constant_identifier_names
+
 import 'dart:core';
 import 'package:flutter/material.dart';
 
@@ -15,6 +17,58 @@ class Result_player {
   String? min_elbo_angle;
   String? max_elbo_angle;
   String? peak_wrist_velocity;
+
+  String? getPose_score() {
+    return pose_score;
+  }
+
+  String? getrisk_score() {
+    return risk_score;
+  }
+
+  String? getleft_elbo_angle() {
+    return left_elbo_angle;
+  }
+
+  String? getright_knee_angle() {
+    return right_knee_angle;
+  }
+
+  String? getleft_wrist_velocity() {
+    return left_wrist_velocity;
+  }
+
+  String? getelbow_angle() {
+    return elbow_angle;
+  }
+
+  String? getarm_straightness() {
+    return arm_straightness;
+  }
+
+  String? getmin_knee_angle() {
+    return min_knee_angle;
+  }
+
+  String? getmax_knee_angle() {
+    return max_knee_angle;
+  }
+
+  String? getdepth_achieved() {
+    return depth_achieved;
+  }
+
+  String? getmin_elbo_angle() {
+    return min_elbo_angle;
+  }
+
+  String? getmax_elbo_angle() {
+    return max_elbo_angle;
+  }
+
+  String? getpeak_wrist_velocity() {
+    return peak_wrist_velocity;
+  }
 
   Result_player({
     this.pose_score,

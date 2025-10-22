@@ -1,6 +1,29 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+// ML & Analysis
+import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+// Video File Packages
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:teatapp/Model/result_player.dart';
+import 'package:video_player/video_player.dart';
+// --- FIX: Import with a prefix to avoid conflict ---
+import 'package:video_thumbnail/video_thumbnail.dart' as video_thumb;
+
+// Live Camera Packages
+import 'package:camera/camera.dart';
+
+/// Defines the type of analysis to be performed.
+enum AnalysisType { general, squat, bicepCurl, cricketBowl }
 
 class Result_page extends StatefulWidget {
   const Result_page({super.key});
@@ -147,6 +170,45 @@ class _Result_pageState extends State<Result_page>
     );
   }
 
+  List<Widget> Icon_list = [
+    Container(
+      height: 50,
+      width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: Colors.blue,
+      ),
+      child: const Icon(Icons.directions_walk_sharp, color: Colors.white),
+    ),
+    Container(
+      height: 50,
+      width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: Colors.blue,
+      ),
+      child: const Icon(Icons.personal_injury_outlined, color: Colors.white),
+    ),
+    Container(
+      height: 50,
+      width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: Colors.blue,
+      ),
+      child: const Icon(Icons.directions_walk_sharp, color: Colors.white),
+    ),
+    Container(
+      height: 50,
+      width: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: Colors.blue,
+      ),
+      child: const Icon(Icons.directions_walk_sharp, color: Colors.white),
+    ),
+  ];
+
   // Header
   Widget _buildHeader() {
     return Row(
@@ -178,6 +240,10 @@ class _Result_pageState extends State<Result_page>
     );
   }
 
+  // List<String> data = [
+  //   Result_player().pose_score,
+  //   Result_player().risk_score,
+  // ];
   // Icon
   Widget _circleIcon(IconData icon, {Color? color}) {
     return Container(
@@ -208,7 +274,7 @@ class _Result_pageState extends State<Result_page>
           spacing: 10,
           runSpacing: 10,
           children: List.generate(
-            4,
+            2,
             (index) => AnimatedBuilder(
               animation: _metricsFade,
               builder: (context, child) {
@@ -228,21 +294,10 @@ class _Result_pageState extends State<Result_page>
                         padding: const EdgeInsets.all(10.0),
                         child: Row(
                           children: [
-                            Container(
-                              height: 50,
-                              width: 50,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(15),
-                                color: Colors.blue,
-                              ),
-                              child: const Icon(
-                                Icons.electric_bolt_sharp,
-                                color: Colors.white,
-                              ),
-                            ),
+                            Icon_list[index],
                             const SizedBox(width: 10),
                             Text(
-                              "Metric ${index + 1}",
+                              ("${index + 1}"),
                               style: GoogleFonts.quicksand(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,

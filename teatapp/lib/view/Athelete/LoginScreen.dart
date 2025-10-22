@@ -375,6 +375,7 @@ class _LoginscreenState extends State<LoginScreen>
                                         log("code:${error.code}");
                                         log("error:${error.message}");
                                       }
+                                      setState(){}
                                     }
                                   },
                                   child: Text(

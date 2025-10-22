@@ -176,7 +176,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => const Upload_video(),
+                                  builder: (context) => const PoseDetectorApp(),
                                 ),
                               );
                             },

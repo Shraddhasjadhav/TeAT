@@ -215,7 +215,7 @@ class _SignupscreenState extends State<SignupScreen>
                                         email: user.text,
                                         password: pass.text,
                                       );
-                                  Snackbarcls().showSnackBar(
+                                  Snackbarcls.showSnackBar(
                                     context,
                                     "SignUp Successfully",
                                   );
@@ -229,6 +229,11 @@ class _SignupscreenState extends State<SignupScreen>
                                 } on FirebaseAuthException catch (error) {
                                   log("code:${error.code}");
                                   log("error:${error.message}");
+                                  Snackbarcls.showSnackBar(
+                                    context,
+                                    error.code,
+                                    bgcolor: Colors.red,
+                                  );
                                 }
                               }
                             },

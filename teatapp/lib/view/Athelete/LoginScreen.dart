@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/SignUp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -357,6 +358,19 @@ class _LoginscreenState extends State<LoginScreen>
                                         // Perform different login logic based on selected role
                                         if (_selectedLogin == 0) {
                                           // Player login
+                                          UserCredential userCredential =
+                                              await _firebaseAuthObj
+                                                  .signInWithEmailAndPassword(
+                                                    email: user.text,
+                                                    password: pass.text,
+                                                  );
+                                          Snackbarcls.showSnackBar(
+                                            context,
+                                            "SignUp Succesfully",
+                                          );
+                                          user.clear();
+                                          pass.clear();
+
                                           Navigator.of(context).pushReplacement(
                                             MaterialPageRoute(
                                               builder:
@@ -366,6 +380,18 @@ class _LoginscreenState extends State<LoginScreen>
                                           );
                                         } else {
                                           // Coach login page (you can change this)
+                                          UserCredential userCredential =
+                                              await _firebaseAuthObj
+                                                  .signInWithEmailAndPassword(
+                                                    email: user.text,
+                                                    password: pass.text,
+                                                  );
+                                          Snackbarcls.showSnackBar(
+                                            context,
+                                            "SignUp Succesfully",
+                                          );
+                                          user.clear();
+                                          pass.clear();
                                           Navigator.of(context).pushReplacement(
                                             MaterialPageRoute(
                                               builder:
@@ -377,8 +403,20 @@ class _LoginscreenState extends State<LoginScreen>
                                       } on FirebaseAuthException catch (error) {
                                         log("code:${error.code}");
                                         log("error:${error.message}");
+                                        Snackbarcls.showSnackBar(
+                                          context,
+                                          "Error Occur",
+                                          bgcolor: Colors.red,
+                                        );
                                       }
+
                                       setState() {}
+                                    } else {
+                                      Snackbarcls.showSnackBar(
+                                        context,
+                                        "error",
+                                        bgcolor: Colors.red,
+                                      );
                                     }
                                   },
                                   child: Text(
@@ -710,3 +748,22 @@ class _LoginscreenState extends State<LoginScreen>
 //     );
 //   }
 // }
+
+
+//                       try {
+//                         UserCredential userCredential = await _firebaseAuthObj
+//                             .signInWithEmailAndPassword(
+//                               email: user.text,
+//                               password: pass.text,
+//                             );
+//                         Snackbarcls().showSnackBar(
+//                           context,
+//                           "SignUp Succesfully",
+//                         );
+//                         user.clear();
+//                         pass.clear();
+// //                       }
+// on FirebaseAuthException catch (error) {
+// //                         log("code:${error.code}");
+// //                         log("error:${error.message}");
+// //                       }

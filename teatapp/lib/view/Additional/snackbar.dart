@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class Snackbarcls {
-  showSnackBar(
+  static showSnackBar(
     BuildContext context,
     String message, {
     Color bgcolor = Colors.green,

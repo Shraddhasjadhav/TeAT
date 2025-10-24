@@ -225,7 +225,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                                         email: user.text,
                                         password: pass.text,
                                       );
-                                  Snackbarcls().showSnackBar(
+                                  Snackbarcls.showSnackBar(
                                     context,
                                     "SignUp Successfully",
                                   );

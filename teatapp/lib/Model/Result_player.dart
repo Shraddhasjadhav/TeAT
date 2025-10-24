@@ -17,6 +17,7 @@ class Result_player_model {
   String? min_elbo_angle;
   String? max_elbo_angle;
   String? peak_wrist_velocity;
+  int? playerId;
 
   String? getPose_score() {
     return pose_score;
@@ -71,6 +72,7 @@ class Result_player_model {
   }
 
   Result_player_model({
+    this.playerId,
     this.pose_score,
     this.left_elbo_angle,
     this.left_wrist_velocity,

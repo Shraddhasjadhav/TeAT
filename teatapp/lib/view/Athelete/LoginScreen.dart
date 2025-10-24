@@ -5,6 +5,7 @@ import 'package:teatapp/view/Athelete/SignUp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:teatapp/view/Coach/Coach_SignUp.dart';
 import 'package:teatapp/view/Coach/Coach_home.dart';
 import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 
@@ -408,12 +409,20 @@ class _LoginscreenState extends State<LoginScreen>
                               ),
                               TextButton(
                                 onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => const SignupScreen(),
-                                    ),
-                                  );
+                                  _selectedLogin == 0
+                                      ? Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => const SignupScreen(),
+                                        ),
+                                      )
+                                      : Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) =>
+                                                  const Coach_SignupScreen(),
+                                        ),
+                                      );
                                 },
                                 child: Text(
                                   "Sign up",

@@ -1134,7 +1134,7 @@ class ResultPage extends StatelessWidget {
   List<Widget> _buildResultWidgets(BuildContext context) {
     final avgPostureScore = _getAverage('postureScore');
     final injuryRiskPercent = _getPercentageTrue('injuryRiskDetected');
-    Result_player(
+    Result_player_model(
       pose_score: avgPostureScore.toStringAsFixed(1),
       risk_score: injuryRiskPercent.toStringAsFixed(0),
     );
@@ -1164,7 +1164,7 @@ class ResultPage extends StatelessWidget {
 
     switch (analysisType) {
       case AnalysisType.general:
-        Result_player(
+        Result_player_model(
           left_elbo_angle: _getAverage('leftElbowAngle').toStringAsFixed(1),
           right_knee_angle: _getAverage('rightKneeAngle').toStringAsFixed(1),
           left_wrist_velocity: _getAverage(
@@ -1189,7 +1189,7 @@ class ResultPage extends StatelessWidget {
         break;
       case AnalysisType.squat:
         final range = _getRange('leftKneeAngle');
-        Result_player(
+        Result_player_model(
           min_knee_angle: range['min']?.toStringAsFixed(1),
           max_knee_angle: range['max']?.toStringAsFixed(1),
           depth_achieved: _getPercentageTrue('squatDepth').toStringAsFixed(0),
@@ -1214,7 +1214,7 @@ class ResultPage extends StatelessWidget {
         break;
       case AnalysisType.bicepCurl:
         final range = _getRange('leftElbowAngle');
-        Result_player(
+        Result_player_model(
           min_elbo_angle: range['min']?.toStringAsFixed(1),
           max_elbo_angle: range['max']?.toStringAsFixed(1),
         );
@@ -1237,7 +1237,7 @@ class ResultPage extends StatelessWidget {
         break;
       case AnalysisType.cricketBowl:
         final avgElbowAngle = _getAverage('elbowAngle');
-        Result_player(
+        Result_player_model(
           elbow_angle: avgElbowAngle.toStringAsFixed(1),
           arm_straightness: _getPercentageTrue(
             'armStraight',

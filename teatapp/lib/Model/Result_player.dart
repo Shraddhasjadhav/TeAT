@@ -3,7 +3,7 @@
 import 'dart:core';
 import 'package:flutter/material.dart';
 
-class Result_player {
+class Result_player_model {
   String? pose_score;
   String? risk_score;
   String? left_elbo_angle;
@@ -70,7 +70,7 @@ class Result_player {
     return peak_wrist_velocity;
   }
 
-  Result_player({
+  Result_player_model({
     this.pose_score,
     this.left_elbo_angle,
     this.left_wrist_velocity,
@@ -85,4 +85,22 @@ class Result_player {
     this.min_knee_angle,
     this.peak_wrist_velocity,
   });
+
+  Map<String, dynamic> resultMap() {
+    return {
+      'pose_score': pose_score,
+      'left_elbo_angle': left_elbo_angle,
+      'left_wrist_velocity': left_wrist_velocity,
+      'right_knee_angle': right_knee_angle,
+      'risk_score': risk_score,
+      'arm_straightness': arm_straightness,
+      'depth_achieved': depth_achieved,
+      'elbow_angle': elbow_angle,
+      'max_elbo_angle': max_elbo_angle,
+      'max_knee_angle': max_knee_angle,
+      'min_elbo_angle': min_elbo_angle,
+      'min_knee_angle': min_knee_angle,
+      'peak_wrist_velocity': peak_wrist_velocity,
+    };
+  }
 }

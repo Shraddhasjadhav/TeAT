@@ -363,7 +363,7 @@ class _Result_pageState extends State<Result_page>
             showTitles: true,
             reservedSize: 40,
             getTitlesWidget: (value, meta) {
-              const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+              const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
               if (value.toInt() < labels.length) {
                 return Text(
                   labels[value.toInt()],

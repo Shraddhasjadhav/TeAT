@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:teatapp/Controller/Player_login.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/SignUp.dart';
@@ -41,6 +42,7 @@ class _LoginscreenState extends State<LoginScreen>
     const Color.fromRGBO(231, 3, 220, 0.702),
   ];
   int currentGradientIndex = 0;
+  String? login;
 
   Icon _eye(bool close) {
     return Icon(close ? Icons.visibility_off : Icons.remove_red_eye);
@@ -364,10 +366,18 @@ class _LoginscreenState extends State<LoginScreen>
                                                     email: user.text,
                                                     password: pass.text,
                                                   );
+                                          Map<String, dynamic> data = {
+                                            "email": user.text.trim(),
+                                            "isUseroggedIn": true,
+                                            "userId": userCredential.user!.uid,
+                                            "login": "player",
+                                          };
+                                          PlayerLogin().setSharedPrefData(data);
                                           Snackbarcls.showSnackBar(
                                             context,
                                             "SignUp Succesfully",
                                           );
+                                          login = "player";
                                           user.clear();
                                           pass.clear();
 
@@ -386,18 +396,29 @@ class _LoginscreenState extends State<LoginScreen>
                                                     email: user.text,
                                                     password: pass.text,
                                                   );
+                                          Map<String, dynamic> data = {
+                                            "email": user.text.trim(),
+                                            "isUseroggedIn": true,
+                                            "userId": userCredential.user!.uid,
+                                            "login": "coach",
+                                          };
+                                          PlayerLogin().setSharedPrefData(data);
                                           Snackbarcls.showSnackBar(
                                             context,
                                             "SignUp Succesfully",
                                           );
+                                          login = "coach";
                                           user.clear();
                                           pass.clear();
-                                          Navigator.of(context).pushReplacement(
+                                          Navigator.of(
+                                            context,
+                                          ).pushAndRemoveUntil(
                                             MaterialPageRoute(
                                               builder:
                                                   (context) =>
                                                       CoachBottomnavigationbar(),
                                             ),
+                                            (Route<dynamic> route) => true,
                                           );
                                         }
                                       } on FirebaseAuthException catch (error) {

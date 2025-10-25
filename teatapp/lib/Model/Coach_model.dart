@@ -1,64 +1,27 @@
 import 'package:flutter/cupertino.dart';
 
 class Coach_model {
-  String? _id;
-  String? _name;
-  String? _dob;
-  String? _gender;
-  String? _mobile_no;
-  String? _email;
-  String? _password;
-  String? _expetize;
+  String? id;
+  String? name;
+  String? dob;
+  String? gender;
+  String? mobile_no;
+  String? email;
+  String? password;
+  String? expetize;
 
-  String? get expetize => _expetize;
+  Coach_model({
+    this.name,
+    this.dob,
+    this.email,
+    this.gender,
+    this.id,
+    this.mobile_no,
+    this.password,
+    this.expetize,
+  });
 
-  set expetize(String? value) {
-    _expetize = value;
-  }
-
-  String? get id => _id;
-
-  set id(String? value) {
-    _id = value;
-  }
-
-  String? get name => _name;
-
-  set name(String? value) {
-    _name = value;
-  }
-
-  String? get dob => _dob;
-
-  set dob(String? value) {
-    _dob = value;
-  }
-
-  String? get gender => _gender;
-
-  set gender(String? value) {
-    _gender = value;
-  }
-
-  String? get mobile_no => _mobile_no;
-
-  set mobile_no(String? value) {
-    _mobile_no = value;
-  }
-
-  String? get email => _email;
-
-  set email(String? value) {
-    _email = value;
-  }
-
-  String? get password => _password;
-
-  set password(String? value) {
-    _password = value;
-  }
-
-  Map<String, dynamic> player() {
+  Map<String, dynamic> Coach_map() {
     return {
       "id": id,
       "name": name,

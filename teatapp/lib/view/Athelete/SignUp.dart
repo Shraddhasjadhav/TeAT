@@ -1,4 +1,8 @@
 import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+import 'package:teatapp/Model/Player_model.dart';
+import 'package:teatapp/sqf_lite/Player_data.dart';
 import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,13 +27,16 @@ class _SignupscreenState extends State<SignupScreen>
   TextEditingController sex = TextEditingController();
   TextEditingController mobile = TextEditingController();
 
+  List<Player_model> playerList = [];
+
   final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
 
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
   bool _isButtonPressed = false;
-
+  Map<String, dynamic> playerData = {};
   Icon _eye(bool close) {
     return Icon(close ? Icons.visibility_off : Icons.remove_red_eye);
   }
@@ -142,7 +149,7 @@ class _SignupscreenState extends State<SignupScreen>
                     0,
                   ),
                   _animatedField(
-                    _buildTextField(
+                    _buildDateTextField(
                       "Date Of Birth",
                       dob,
                       Icons.calendar_month,
@@ -207,34 +214,94 @@ class _SignupscreenState extends State<SignupScreen>
                               foregroundColor: Colors.white,
                             ),
                             onPressed: () async {
-                              if (user.text.trim().isNotEmpty &&
-                                  pass.text.trim().isNotEmpty) {
-                                try {
-                                  await _firebaseAuthObj
-                                      .createUserWithEmailAndPassword(
-                                        email: user.text,
-                                        password: pass.text,
-                                      );
-                                  Snackbarcls.showSnackBar(
+                              // 6. Add validation for all fields
+                              if (name.text.trim().isEmpty ||
+                                  dob.text.trim().isEmpty ||
+                                  sex.text.trim().isEmpty ||
+                                  mobile.text.trim().isEmpty ||
+                                  user.text.trim().isEmpty ||
+                                  pass.text.trim().isEmpty) {
+                                Snackbarcls.showSnackBar(
+                                  context,
+                                  "Please fill all required fields",
+                                  bgcolor: Colors.red,
+                                );
+                                return; // Stop execution
+                              }
+
+                              try {
+                                // 3. Get the UserCredential to access the uid
+                                UserCredential userCredential =
+                                    await _firebaseAuthObj
+                                        .createUserWithEmailAndPassword(
+                                          email: user.text.trim(),
+                                          password: pass.text.trim(),
+                                        );
+
+                                // Get the unique ID of the newly created user
+                                String? uid = userCredential.user?.uid;
+
+                                if (uid != null) {
+                                  // 2. Populate data map INSIDE the callback
+                                  Map<String, dynamic> newPlayerData = {
+                                    "Name": name.text.trim(),
+                                    "Date Of Birth": dob.text.trim(),
+                                    "Gender": sex.text.trim(),
+                                    "Mobile Number": mobile.text.trim(),
+                                    "Email": user.text.trim(),
+
+                                    // 1. DO NOT store the password
+                                  };
+
+                                  // 3. Use .doc(uid).set() to link data to the auth user
+                                  await _firebaseFirestore
+                                      .collection("Player")
+                                      .doc(uid)
+                                      .set(newPlayerData);
+
+                                  log("Store done");
+
+                                  // 4. REMOVED the unnecessary .get() and for-loop
+
+                                  await Snackbarcls.showSnackBar(
                                     context,
                                     "SignUp Successfully",
                                   );
+
+                                  // Clear all controllers
                                   user.clear();
                                   pass.clear();
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder: (context) => LoginScreen(),
-                                    ),
-                                  );
-                                } on FirebaseAuthException catch (error) {
-                                  log("code:${error.code}");
-                                  log("error:${error.message}");
-                                  Snackbarcls.showSnackBar(
-                                    context,
-                                    error.code,
-                                    bgcolor: Colors.red,
-                                  );
+                                  name.clear();
+                                  dob.clear();
+                                  sex.clear();
+                                  mobile.clear();
+
+                                  if (mounted) {
+                                    // Good practice to check before navigating
+                                    Navigator.of(context).pushReplacement(
+                                      MaterialPageRoute(
+                                        builder: (context) => LoginScreen(),
+                                      ),
+                                    );
+                                  }
                                 }
+                              } on FirebaseAuthException catch (error) {
+                                log("code:${error.code}");
+                                log("error:${error.message}");
+                                Snackbarcls.showSnackBar(
+                                  context,
+                                  error.message ??
+                                      "An error occurred", // Use the message, not the code
+                                  bgcolor: Colors.red,
+                                );
+                              } catch (e) {
+                                // Use 'catch (e)' for general errors
+                                log("General error: ${e}");
+                                Snackbarcls.showSnackBar(
+                                  context,
+                                  "An unexpected error occurred: $e",
+                                  bgcolor: Colors.red,
+                                );
                               }
                             },
                             child: const Text(
@@ -312,6 +379,19 @@ class _SignupscreenState extends State<SignupScreen>
     IconData icon,
     String hint,
   ) {
+    switch (label) {
+      case "Name":
+        playerData["Name"] = controller.text;
+      case "Date Of Birth":
+        playerData["Date Of Birth"] = controller.text;
+      case "Gender":
+        playerData["Gender"] = controller.text;
+      case "Mobile Number":
+        playerData["Mobile Number"] = controller.text;
+      case "Email":
+        playerData["Email"] = controller.text;
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -340,7 +420,52 @@ class _SignupscreenState extends State<SignupScreen>
     );
   }
 
+  Widget _buildDateTextField(
+    String label,
+    TextEditingController controller,
+    IconData icon,
+    String hint,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.quicksand(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: controller,
+            onTap: () async {
+              DateTime? date = await showDatePicker(
+                context: context,
+                firstDate: DateTime(1980),
+                lastDate: DateTime(2026),
+              );
+              String date1 = DateFormat.yMMMd().format(date!);
+              controller.text = date1;
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              prefixIcon: Icon(icon),
+              hintText: hint,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPasswordField() {
+    playerData["password"] = pass.text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(

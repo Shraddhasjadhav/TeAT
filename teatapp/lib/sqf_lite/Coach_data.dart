@@ -25,7 +25,7 @@ void updateResult(Coach_model CoachObj) async {
   Database db = await database;
   db.update(
     "Coach",
-    CoachObj.player(),
+    CoachObj.Coach_map(),
     where: "coach_id=?",
     whereArgs: [CoachObj.id],
   );

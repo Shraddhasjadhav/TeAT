@@ -2,16 +2,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class PlayerLogin {
   String email = "";
-  String password = "";
+  String userId = "";
   bool isUserLoggedIn = false;
+  String login = "";
 
   void setSharedPrefData(Map<String, dynamic> obj) async {
     SharedPreferences sharedPreferencesObj =
         await SharedPreferences.getInstance();
 
     await sharedPreferencesObj.setString("email", obj['email']);
-    await sharedPreferencesObj.setString("password", obj['password']);
+    await sharedPreferencesObj.setString("userId", obj['userId']);
     await sharedPreferencesObj.setBool("isUseroggedIn", obj['loginFlag']);
+    await sharedPreferencesObj.setBool("login", obj['login']);
   }
 
   Future<void> getSharedPrefData() async {
@@ -19,7 +21,8 @@ class PlayerLogin {
         await SharedPreferences.getInstance();
 
     email = sharedPrefernecesObj.getString("email") ?? "";
-    password = sharedPrefernecesObj.getString("password") ?? "";
+    userId = sharedPrefernecesObj.getString("userId") ?? "";
     isUserLoggedIn = sharedPrefernecesObj.getBool("isUserLoggedIn") ?? false;
+    userId = sharedPrefernecesObj.getString("login") ?? "";
   }
 }

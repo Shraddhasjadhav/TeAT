@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:teatapp/view/Athelete/LoginScreen.dart';
+import 'package:teatapp/view/Coach/Coach_home.dart';
+import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -68,6 +72,35 @@ class _SettingsScreenState extends State<SettingsScreen>
                   child: _buildProfileInfoCard(),
                 ),
               ),
+              const SizedBox(height: 24),
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return LoginScreen();
+                          },
+                        ),
+                        (route) => false,
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 253, 86, 147),
+                      foregroundColor: Colors.black,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      minimumSize: const Size(200, 50),
+                    ),
+                    child: const Text("Sign Out"),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -77,7 +110,18 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      leading: const Icon(Icons.arrow_back, color: Colors.white),
+      leading: GestureDetector(
+        onTap: () {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) {
+                return CoachBottomnavigationbar();
+              },
+            ),
+          );
+        },
+        child: const Icon(Icons.arrow_back, color: Colors.white),
+      ),
       title: const Text(
         'Settings',
         style: TextStyle(

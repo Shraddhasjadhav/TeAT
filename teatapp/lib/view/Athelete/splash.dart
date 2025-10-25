@@ -1,8 +1,12 @@
 import 'dart:developer';
 
+import 'package:teatapp/Controller/Player_login.dart';
+import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
+
+import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 
 class AnimatedSplashScreen extends StatefulWidget {
   const AnimatedSplashScreen({super.key});
@@ -48,15 +52,35 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
   }
 
   void navigateLogin(BuildContext context) async {
-    await Future.delayed(Duration(seconds: 5), () {
-      log("login");
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) {
-            return LoginScreen();
-          },
-        ),
-      );
+    await Future.delayed(Duration(seconds: 5), () async {
+      PlayerLogin playerLogin = PlayerLogin();
+      await playerLogin.getSharedPrefData();
+      if (playerLogin.isUserLoggedIn && playerLogin.login == "player") {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) {
+              return NavigationBarExample();
+            },
+          ),
+        );
+      } else if (playerLogin.isUserLoggedIn && playerLogin.login == "coach") {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) {
+              return CoachBottomnavigationbar();
+            },
+          ),
+        );
+      } else {
+        log("login");
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) {
+              return LoginScreen();
+            },
+          ),
+        );
+      }
     });
   }
 

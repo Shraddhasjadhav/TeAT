@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -6,11 +8,11 @@ import 'package:teatapp/Model/Result_player.dart';
 
 dynamic database;
 
-Future<void> insertPlayerData(playerObj) async {
+Future<void> insertPlayerData(Player_model playerObj) async {
   Database localdb = await database;
-  localdb.update(
+  await localdb.insert(
     "Player",
-    playerObj.resultMap(),
+    playerObj.player_map(),
     conflictAlgorithm: ConflictAlgorithm.replace,
   );
 }
@@ -24,15 +26,15 @@ void updateResult(Player_model playerObj) async {
   Database db = await database;
   db.update(
     "Player",
-    playerObj.player(),
-    where: "player_id=?",
+    playerObj.player_map(),
+    where: "id=?",
     whereArgs: [playerObj.id],
   );
 }
 
 void deleteResult(int playerId) async {
   Database db = await database;
-  db.delete("Player", where: "player_id=?", whereArgs: [playerId]);
+  db.delete("Player", where: "id=?", whereArgs: [playerId]);
 }
 
 void main() async {
@@ -43,13 +45,13 @@ void main() async {
     onCreate: (db, version) {
       db.execute("""
       create table Player{
-            player_id int primary key,
-            player_name text,
-            player_dob date,
-            player_gender,
-            player_mobile,
-            player_email,
-            player_password
+            id int primary key,
+            Name text,
+            Date Of Birth date,
+            Gender text,
+            Mobile Number text,
+            Email text,
+            password text
       }
 """);
     },

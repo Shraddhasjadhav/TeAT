@@ -22,6 +22,7 @@ void main() async {
       appId: "1:225018368071:android:7f6cec1d2b166c54cca162",
       messagingSenderId: "225018368071",
       projectId: "flutterapp-fca85",
+      storageBucket: "gs://flutterapp-fca85.firebasestorage.app",
     ),
   );
   runApp(const MainApp());

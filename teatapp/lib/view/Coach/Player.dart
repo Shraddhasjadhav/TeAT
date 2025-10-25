@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 // 1. Import the animation package
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:teatapp/view/Coach/player_profile_screen.dart';
 
 class Player extends StatefulWidget {
   const Player({super.key});
@@ -59,19 +60,7 @@ class _PlayerState extends State<Player> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.2),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
+                    SizedBox(width: 40),
                     Text(
                       "Player Management",
                       style: GoogleFonts.quicksand(
@@ -283,7 +272,13 @@ class _PlayerState extends State<Player> {
                   Row(
                     children: [
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => PlayerProfileScreen(),
+                            ),
+                          );
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.deepPurple.shade600,
                           foregroundColor: Colors.white,
@@ -291,7 +286,7 @@ class _PlayerState extends State<Player> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: const Text('View Profile'),
+                        child: Text('View Profile'),
                       ),
                       const Spacer(),
                       Icon(Icons.crop_square, color: Colors.grey.shade600),

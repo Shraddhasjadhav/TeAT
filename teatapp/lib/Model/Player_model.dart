@@ -1,55 +1,23 @@
 class Player_model {
-  String? _id;
-  String? _name;
-  String? _dob;
-  String? _gender;
-  String? _mobile_no;
-  String? _email;
-  String? _password;
+  String id;
+  String name;
+  String dob;
+  String gender;
+  String mobile_no;
+  String email;
+  String password;
 
-  String? get id => _id;
+  Player_model({
+    required this.name,
+    required this.dob,
+    required this.email,
+    required this.gender,
+    required this.id,
+    required this.mobile_no,
+    required this.password,
+  });
 
-  set id(String? value) {
-    _id = value;
-  }
-
-  String? get name => _name;
-
-  set name(String? value) {
-    _name = value;
-  }
-
-  String? get dob => _dob;
-
-  set dob(String? value) {
-    _dob = value;
-  }
-
-  String? get gender => _gender;
-
-  set gender(String? value) {
-    _gender = value;
-  }
-
-  String? get mobile_no => _mobile_no;
-
-  set mobile_no(String? value) {
-    _mobile_no = value;
-  }
-
-  String? get email => _email;
-
-  set email(String? value) {
-    _email = value;
-  }
-
-  String? get password => _password;
-
-  set password(String? value) {
-    _password = value;
-  }
-
-  Map<String, dynamic> player() {
+  Map<String, dynamic> player_map() {
     return {
       "id": id,
       "name": name,

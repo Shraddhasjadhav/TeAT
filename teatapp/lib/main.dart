@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:teatapp/Bar.dart';
 import 'package:teatapp/view/Admin/Admin_User_Page.dart';
 import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
+import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/result.dart';
 import 'package:teatapp/view/Athelete/splash.dart';
@@ -33,6 +34,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: "TeAt", home: AnimatedSplashScreen());
+    return MaterialApp(title: "TeAt", home: NavigationBarExample());
   }
 }

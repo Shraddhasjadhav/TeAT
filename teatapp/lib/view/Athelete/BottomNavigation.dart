@@ -1,3 +1,4 @@
+import 'package:teatapp/view/Athelete/Find_coach_screen.dart';
 import 'package:teatapp/view/Athelete/Home_Page.dart';
 import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
@@ -17,6 +18,7 @@ class _NavigationBarExampleState extends State<NavigationBarExample> {
 
   final List<Widget> _pages = [
     HomePage(),
+    FindCoachScreen(),
     Result_page(),
     SportsPage(),
     ProfilePage(),
@@ -46,6 +48,10 @@ class _NavigationBarExampleState extends State<NavigationBarExample> {
           BottomNavigationBarItem(
             icon: Icon(Icons.home_max_rounded),
             label: "Home",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: "Find Coach",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart_rounded),

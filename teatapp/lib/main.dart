@@ -34,6 +34,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: "TeAt", home: NavigationBarExample());
+    return MaterialApp(title: "TeAt", home: AnimatedSplashScreen());
   }
 }

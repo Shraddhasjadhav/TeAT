@@ -1,10 +1,12 @@
 import 'package:teatapp/view/Athelete/Find_coach_screen.dart';
 import 'package:teatapp/view/Athelete/Home_Page.dart';
+import 'package:teatapp/view/Athelete/Player_Profile.dart';
 import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';
 import 'package:teatapp/view/Athelete/result.dart';
 import 'package:flutter/material.dart';
+import 'package:teatapp/view/Coach/Setting_coach.dart';
 
 class NavigationBarExample extends StatefulWidget {
   const NavigationBarExample({super.key});
@@ -21,7 +23,7 @@ class _NavigationBarExampleState extends State<NavigationBarExample> {
     FindCoachScreen(),
     Result_page(),
     SportsPage(),
-    ProfilePage(),
+    PlayerProfile(),
     SettingPage(),
   ];
 

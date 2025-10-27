@@ -258,7 +258,7 @@ class _SettingPageState extends State<SettingPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SizedBox(height: 50),
+          const SizedBox(height: 50),
 
           /// Title and Subtitle
           Text(
@@ -396,7 +396,7 @@ class _SettingPageState extends State<SettingPage> {
 
           const SizedBox(height: 20),
 
-          /// Athlete Performance Section
+          /// Athlete Performance Section (Sign Out removed)
           _buildCard([
             Column(
               children: [
@@ -425,29 +425,6 @@ class _SettingPageState extends State<SettingPage> {
                   textColor: textColor,
                 ),
                 const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return LoginScreen();
-                        },
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(255, 253, 86, 147),
-                    foregroundColor: Colors.black,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    minimumSize: const Size(200, 50),
-                  ),
-                  child: const Text("Sign Out"),
-                ),
-                const SizedBox(height: 10),
               ],
             ),
           ], cardColor),
@@ -466,7 +443,7 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  /// Helper: Switch Tile with color params
+  /// Helper: Switch Tile
   Widget _buildSwitchTile({
     required IconData icon,
     required String title,
@@ -492,7 +469,7 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  /// Helper: Navigation Tile with color params
+  /// Helper: Navigation Tile
   Widget _buildNavigationTile({
     required IconData icon,
     required String title,
@@ -514,7 +491,7 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  /// Helper: Icon background with colors
+  /// Helper: Icon Container
   Widget _buildIconBox(IconData icon, Color bgColor, Color iconColor) {
     return Container(
       decoration: BoxDecoration(

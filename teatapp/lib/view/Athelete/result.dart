@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,6 +35,8 @@ class Result_page extends StatefulWidget {
 
 class _Result_pageState extends State<Result_page>
     with TickerProviderStateMixin {
+  FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+
   late AnimationController _chartController;
   late AnimationController _headerController;
   late AnimationController _metricsController;
@@ -42,10 +45,19 @@ class _Result_pageState extends State<Result_page>
   late Animation<double> _headerFade;
   late Animation<double> _metricsFade;
 
+  List<Map<String, dynamic>> bicepCurl_Analyst_List = [];
+  List<Map<String, dynamic>> cricket_Analyst_List = [];
+  List<Map<String, dynamic>> general_Analyst_List = [];
+  List<Map<String, dynamic>> squrt_Analyst_List = [];
+  List<Map<String, dynamic>> bicepCurl_Type_List = [];
+  List<Map<String, dynamic>> cricket_Type_List = [];
+  List<Map<String, dynamic>> general_Type_List = [];
+  List<Map<String, dynamic>> squrt_Type_List = [];
+
   @override
   void initState() {
     super.initState();
-
+    _getData();
     // Chart animation
     _chartController = AnimationController(
       vsync: this,
@@ -92,6 +104,82 @@ class _Result_pageState extends State<Result_page>
     _headerController.dispose();
     _metricsController.dispose();
     super.dispose();
+  }
+
+  _getData() async {
+    QuerySnapshot<Map<String, dynamic>> bicepCurl_Analyst =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Analyst")
+            .collection("bicepCurl")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> cricket_Analyst =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Analyst")
+            .collection("cricket")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> general_Analyst =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Analyst")
+            .collection("general")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> squrt_Analyst =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Analyst")
+            .collection("squrt")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> bicepCurl_Type =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Type")
+            .collection("bicepCurl")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> cricket_Type =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Type")
+            .collection("cricket")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> general_Type =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Type")
+            .collection("general")
+            .get();
+    QuerySnapshot<Map<String, dynamic>> squrt_Type =
+        await _firebaseFirestore
+            .collection("Result")
+            .doc("Type")
+            .collection("squrt")
+            .get();
+
+    for (var ele in bicepCurl_Analyst.docs) {
+      bicepCurl_Analyst_List.add(ele.data());
+    }
+    for (var ele in cricket_Analyst.docs) {
+      cricket_Analyst_List.add(ele.data());
+    }
+    for (var ele in squrt_Analyst.docs) {
+      squrt_Analyst_List.add(ele.data());
+    }
+    for (var ele in general_Analyst.docs) {
+      general_Analyst_List.add(ele.data());
+    }
+    for (var ele in bicepCurl_Type.docs) {
+      bicepCurl_Type_List.add(ele.data());
+    }
+    for (var ele in cricket_Type.docs) {
+      cricket_Type_List.add(ele.data());
+    }
+    for (var ele in general_Type.docs) {
+      general_Type_List.add(ele.data());
+    }
+    for (var ele in squrt_Type.docs) {
+      squrt_Type_List.add(ele.data());
+    }
   }
 
   // Main UI
@@ -297,7 +385,11 @@ class _Result_pageState extends State<Result_page>
                             Icon_list[index],
                             const SizedBox(width: 10),
                             Text(
-                              ("${index + 1}"),
+                              index == 1
+                                  ? squrt_Type_List[0]["Average_Posture_Score"]
+                                      .toString()
+                                  : squrt_Type_List[0]["Injury_Risk"]
+                                      .toString(),
                               style: GoogleFonts.quicksand(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:teatapp/Controller/Player_login.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
+import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/SignUp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,6 +18,8 @@ class LoginScreen extends StatefulWidget {
 
   @override
   State<LoginScreen> createState() => _LoginscreenState();
+  static get id => _LoginscreenState.id;
+  static get email => _LoginscreenState.email;
 }
 
 bool vis = true;
@@ -25,6 +29,7 @@ class _LoginscreenState extends State<LoginScreen>
   TextEditingController user = TextEditingController();
   TextEditingController pass = TextEditingController();
   final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
 
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
@@ -79,6 +84,9 @@ class _LoginscreenState extends State<LoginScreen>
     gradientTimer.cancel();
     super.dispose();
   }
+
+  static String? id;
+  static String? email;
 
   @override
   Widget build(BuildContext context) {
@@ -354,90 +362,122 @@ class _LoginscreenState extends State<LoginScreen>
                                     foregroundColor: Colors.white,
                                   ),
                                   onPressed: () async {
-                                    if (user.text.trim().isNotEmpty &&
-                                        pass.text.trim().isNotEmpty) {
-                                      try {
-                                        // Perform different login logic based on selected role
-                                        if (_selectedLogin == 0) {
-                                          // Player login
-                                          UserCredential userCredential =
-                                              await _firebaseAuthObj
-                                                  .signInWithEmailAndPassword(
-                                                    email: user.text,
-                                                    password: pass.text,
-                                                  );
-                                          Map<String, dynamic> data = {
-                                            "email": user.text.trim(),
-                                            "isUseroggedIn": true,
-                                            "userId": userCredential.user!.uid,
-                                            "login": "player",
-                                          };
-                                          PlayerLogin().setSharedPrefData(data);
-                                          Snackbarcls.showSnackBar(
-                                            context,
-                                            "SignUp Succesfully",
-                                          );
-                                          login = "player";
-                                          user.clear();
-                                          pass.clear();
+                                    if (user.text == "admin" &&
+                                        pass.text == "123456") {
+                                      user.clear();
+                                      pass.clear();
+                                      Navigator.of(context).pushAndRemoveUntil(
+                                        MaterialPageRoute(
+                                          builder: (context) {
+                                            return NavigationBarAdmin();
+                                          },
+                                        ),
+                                        (Route) => true,
+                                      );
+                                    } else {
+                                      if (user.text.trim().isNotEmpty &&
+                                          pass.text.trim().isNotEmpty) {
+                                        try {
+                                          // Perform different login logic based on selected role
+                                          if (_selectedLogin == 0) {
+                                            // Player login
+                                            UserCredential userCredential =
+                                                await _firebaseAuthObj
+                                                    .signInWithEmailAndPassword(
+                                                      email: user.text.trim(),
+                                                      password:
+                                                          pass.text.trim(),
+                                                    );
+                                            QuerySnapshot<Map<String, dynamic>>
+                                            UserData =
+                                                await _firebaseFirestore
+                                                    .collection("Player")
+                                                    .get();
+                                            id = userCredential.user!.uid;
+                                            email = user.text.trim();
+                                            Map<String, dynamic> data = {
+                                              "email": user.text.trim(),
+                                              "isUserLoggedIn": true,
+                                              "userId":
+                                                  userCredential.user!.uid,
+                                              "login": "player",
+                                            };
+                                            PlayerLogin().setSharedPrefData(
+                                              data,
+                                            );
+                                            Snackbarcls.showSnackBar(
+                                              context,
+                                              "SignUp Succesfully",
+                                            );
+                                            login = "player";
+                                            user.clear();
+                                            pass.clear();
 
-                                          Navigator.of(context).pushReplacement(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      NavigationBarExample(),
-                                            ),
-                                          );
-                                        } else {
-                                          // Coach login page (you can change this)
-                                          UserCredential userCredential =
-                                              await _firebaseAuthObj
-                                                  .signInWithEmailAndPassword(
-                                                    email: user.text,
-                                                    password: pass.text,
-                                                  );
-                                          Map<String, dynamic> data = {
-                                            "email": user.text.trim(),
-                                            "isUseroggedIn": true,
-                                            "userId": userCredential.user!.uid,
-                                            "login": "coach",
-                                          };
-                                          PlayerLogin().setSharedPrefData(data);
+                                            Navigator.of(
+                                              context,
+                                            ).pushReplacement(
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) =>
+                                                        NavigationBarExample(),
+                                              ),
+                                            );
+                                          } else {
+                                            // Coach login page (you can change this)
+                                            UserCredential userCredential =
+                                                await _firebaseAuthObj
+                                                    .signInWithEmailAndPassword(
+                                                      email: user.text,
+                                                      password: pass.text,
+                                                    );
+                                            Map<String, dynamic> data = {
+                                              "email": user.text.trim(),
+                                              "isUserLoggedIn": true,
+                                              "userId":
+                                                  userCredential.user!.uid,
+                                              "login": "coach",
+                                            };
+                                            PlayerLogin().setSharedPrefData(
+                                              data,
+                                            );
+                                            Snackbarcls.showSnackBar(
+                                              context,
+                                              "SignUp Succesfully",
+                                            );
+                                            login = "coach";
+                                            user.clear();
+                                            pass.clear();
+                                            Navigator.of(
+                                              context,
+                                            ).pushAndRemoveUntil(
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) =>
+                                                        CoachBottomnavigationbar(),
+                                              ),
+                                              (Route<dynamic> route) => true,
+                                            );
+                                          }
+                                        } on FirebaseAuthException catch (
+                                          error
+                                        ) {
+                                          log("code:${error.code}");
+                                          log("error:${error.message}");
                                           Snackbarcls.showSnackBar(
                                             context,
-                                            "SignUp Succesfully",
-                                          );
-                                          login = "coach";
-                                          user.clear();
-                                          pass.clear();
-                                          Navigator.of(
-                                            context,
-                                          ).pushAndRemoveUntil(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      CoachBottomnavigationbar(),
-                                            ),
-                                            (Route<dynamic> route) => true,
+                                            "Error Occur",
+                                            bgcolor: Colors.red,
                                           );
                                         }
-                                      } on FirebaseAuthException catch (error) {
-                                        log("code:${error.code}");
-                                        log("error:${error.message}");
+
+                                        setState() {}
+                                      } else {
                                         Snackbarcls.showSnackBar(
                                           context,
-                                          "Error Occur",
+                                          "error",
                                           bgcolor: Colors.red,
                                         );
                                       }
-
-                                      setState() {}
-                                    } else {
-                                      Snackbarcls.showSnackBar(
-                                        context,
-                                        "error",
-                                        bgcolor: Colors.red,
-                                      );
                                     }
                                   },
                                   child: Text(

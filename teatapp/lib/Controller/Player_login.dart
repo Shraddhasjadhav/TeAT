@@ -12,8 +12,8 @@ class PlayerLogin {
 
     await sharedPreferencesObj.setString("email", obj['email']);
     await sharedPreferencesObj.setString("userId", obj['userId']);
-    await sharedPreferencesObj.setBool("isUseroggedIn", obj['loginFlag']);
-    await sharedPreferencesObj.setBool("login", obj['login']);
+    await sharedPreferencesObj.setBool("isUserLoggedIn", obj['loginFlag']);
+    await sharedPreferencesObj.setString("login", obj['login']);
   }
 
   Future<void> getSharedPrefData() async {

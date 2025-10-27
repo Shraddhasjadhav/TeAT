@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:teatapp/Model/sports_model.dart';
+import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -11,6 +13,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage>
     with TickerProviderStateMixin {
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   final List<ReportCard> sportsList = [];
 
   late AnimationController _fadeController;
@@ -18,14 +21,19 @@ class _ProfilePageState extends State<ProfilePage>
   late Animation<double> _fadeAnimation;
   late Animation<double> _settingsRotation;
 
+  List<Map<String, dynamic>> PlayerData = [];
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
+    _fetchData();
 
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
     );
+
     _fadeAnimation = CurvedAnimation(
       parent: _fadeController,
       curve: Curves.easeInOut,
@@ -35,12 +43,30 @@ class _ProfilePageState extends State<ProfilePage>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
+
     _settingsRotation = CurvedAnimation(
       parent: _settingsController,
       curve: Curves.easeInOut,
     );
 
     _fadeController.forward();
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot =
+          await _firebaseFirestore.collection("Player").get();
+
+      setState(() {
+        PlayerData = snapshot.docs.map((doc) => doc.data()).toList();
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      debugPrint("Error fetching data: $e");
+    }
   }
 
   @override
@@ -52,6 +78,16 @@ class _ProfilePageState extends State<ProfilePage>
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (PlayerData.isEmpty) {
+      return const Scaffold(body: Center(child: Text("No player data found")));
+    }
+
+    final player = PlayerData[0]; // Using the first player for profile
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: FadeTransition(
@@ -61,7 +97,7 @@ class _ProfilePageState extends State<ProfilePage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top bar with title + settings icon
+              // Top bar
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -75,13 +111,9 @@ class _ProfilePageState extends State<ProfilePage>
                   ),
                   GestureDetector(
                     onTap: () {
-                      _settingsController.forward(from: 50);
+                      _settingsController.forward(from: 0.0);
                       Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return SettingPage();
-                          },
-                        ),
+                        MaterialPageRoute(builder: (_) => const SettingPage()),
                       );
                     },
                     child: RotationTransition(
@@ -149,17 +181,17 @@ class _ProfilePageState extends State<ProfilePage>
                         const SizedBox(width: 15),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
-                              "ABC",
-                              style: TextStyle(
+                              player["Name"] ?? "Player",
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            SizedBox(height: 5),
-                            Text(
+                            const SizedBox(height: 5),
+                            const Text(
                               "Sport Athlete",
                               style: TextStyle(
                                 color: Colors.white70,
@@ -242,7 +274,7 @@ class _ProfilePageState extends State<ProfilePage>
 
               const SizedBox(height: 35),
 
-              // Optional Reports Section
+              // Recent Reports Section
               if (sportsList.isNotEmpty) ...[
                 const Text(
                   "Recent Reports",
@@ -276,7 +308,11 @@ class _ProfilePageState extends State<ProfilePage>
                     ),
                     child: ElevatedButton(
                       onPressed: () {
-                        // action
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => NavigationBarExample(),
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
@@ -305,6 +341,7 @@ class _ProfilePageState extends State<ProfilePage>
   }
 }
 
+// Profile Stat Widget
 class _ProfileStat extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -340,6 +377,7 @@ class _ProfileStat extends StatelessWidget {
   }
 }
 
+// Achievement Card Widget
 class _AchievementCard extends StatefulWidget {
   final IconData icon;
   final String title;
@@ -398,7 +436,7 @@ class _AchievementCardState extends State<_AchievementCard> {
   }
 }
 
-// Report Card Widget (unchanged)
+// Report Card Widget
 class ReportCardWidget extends StatelessWidget {
   final ReportCard report;
 

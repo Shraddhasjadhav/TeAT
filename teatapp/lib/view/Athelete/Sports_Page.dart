@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:teatapp/Model/sports_model.dart';
+import 'package:teatapp/view/Athelete/Home_Page.dart';
+import 'package:teatapp/view/Athelete/upload.dart';
 
 class SportsPage extends StatefulWidget {
   const SportsPage({super.key});
@@ -77,7 +79,15 @@ class _SportsPageState extends State<SportsPage>
         ),
       ),
       child: InkWell(
-        onTap: () {},
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) {
+                return PoseDetectorApp();
+              },
+            ),
+          );
+        },
         borderRadius: BorderRadius.circular(20),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 400),

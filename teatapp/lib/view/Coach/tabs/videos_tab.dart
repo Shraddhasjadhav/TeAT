@@ -1,9 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:intl/intl.dart';
 import 'package:teatapp/view/Coach/tabs/video_card.dart';
 
 class VideosTab extends StatelessWidget {
-  const VideosTab({super.key});
+  VideosTab({super.key});
+
+  final List<Map<String, dynamic>> cards = [
+    {
+      "videoUrl": "https://www.pexels.com/download/video/7198697/",
+
+      "title": "Default Video",
+      "date": DateFormat.yMd().format(DateTime.now()),
+      "views": "12",
+      "tag": "Player Video",
+    },
+    {
+      "videoUrl": "https://www.pexels.com/download/video/7198697/",
+
+      "title": "Speed Training Session",
+      "date": "June 18, 2024",
+      "views": "12",
+      "tag": "Training",
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +35,12 @@ class VideosTab extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Uploaded Videos (6)",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                "Uploaded Videos (${cards.length})",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () {},
@@ -29,7 +52,6 @@ class VideosTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Search and Filter
         FadeInDown(
           delay: const Duration(milliseconds: 200),
           child: Row(
@@ -47,42 +69,54 @@ class VideosTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              // Dropdown would go here
             ],
           ),
         ),
         const SizedBox(height: 16),
 
-        // --- UPDATED VIDEO CARD ---
-        FadeInUp(
-          delay: const Duration(milliseconds: 400),
-          child: const VideoCard(
-            title: "Speed Training Session",
-            date: "June 18, 2024",
-            views: "12",
-            tag: "Training",
-            thumbnailUrl:
-                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmzCGsbRgYpGw0HZP2IsifTIkfqUB4TGmMrw&s",
-            videoUrl: "https://www.pexels.com/download/video/7198697/",
-          ),
-        ),
-        const SizedBox(height: 16),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: cards.length,
+          itemBuilder: (context, index) {
+            final cardData = cards[index];
 
-        // --- ADD A SECOND VIDEO CARD ---
-        FadeInUp(
-          delay: const Duration(milliseconds: 600),
-          child: const VideoCard(
-            title: "Agility Drills",
-            date: "June 15, 2024",
-            views: "45",
-            tag: "Drill",
-            thumbnailUrl:
-                "https://images.unsplash.com/photo-1517438322305-14a07073c482?w=500",
-            videoUrl:
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-          ),
+            return _card(
+              videoUrl: cardData["videoUrl"],
+
+              title: cardData["title"],
+              date: cardData["date"],
+              views: cardData["views"],
+              tag: cardData["tag"],
+            );
+          },
         ),
       ],
+    );
+  }
+
+  FadeInUp _card({
+    required String videoUrl,
+
+    required String title,
+    required String date,
+    required String views,
+    required String tag,
+  }) {
+    return FadeInUp(
+      delay: const Duration(milliseconds: 400),
+
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: VideoCard(
+          videoUrl: videoUrl,
+          thumbnailUrl: "assets/Images/Logo.jpg",
+          title: title,
+          date: date,
+          views: views,
+          tag: tag,
+        ),
+      ),
     );
   }
 }

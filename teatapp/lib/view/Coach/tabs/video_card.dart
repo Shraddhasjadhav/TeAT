@@ -83,9 +83,8 @@ class _VideoCardState extends State<VideoCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Video Player / Thumbnail
             Container(
-              height: 180,
+              height: 250,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: Colors.black,
@@ -106,11 +105,6 @@ class _VideoCardState extends State<VideoCard> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(
-              "${widget.date} • ${widget.views} views",
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 12),
 
             // Actions
             Row(
@@ -123,9 +117,7 @@ class _VideoCardState extends State<VideoCard> {
                 Row(
                   children: [
                     OutlinedButton.icon(
-                      onPressed: () {
-                        // Add download logic here
-                      },
+                      onPressed: () {},
                       icon: const Icon(Icons.download_outlined, size: 20),
                       label: const Text("Download"),
                     ),
@@ -155,7 +147,7 @@ class _VideoCardState extends State<VideoCard> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Image.network(
+          Image.asset(
             widget.thumbnailUrl,
             fit: BoxFit.cover,
             width: double.infinity,

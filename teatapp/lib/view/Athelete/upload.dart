@@ -225,6 +225,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:teatapp/Controller/Player_login.dart';
 import 'package:teatapp/Model/Result_player.dart';
+import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Athelete/result.dart';
 import 'package:video_player/video_player.dart';
 // FIX: Import with a prefix to avoid conflict
@@ -420,6 +421,7 @@ class _HomePageState extends State<HomePage> {
       print("Video uploaded. URL: $downloadUrl");
 
       Map<String, dynamic> data = {
+        "id": LoginScreen.id,
         "videoUrl": downloadUrl,
         "uploadedAt": FieldValue.serverTimestamp(),
       };
@@ -1227,6 +1229,7 @@ class AnalysisService {
             timeDelta;
         Map<String, dynamic> general_map = {};
         general_map.addAll({
+          "id": LoginScreen.id,
           "injuryRiskDetected": kneeValgusRisk,
           "leftElbowAngle": _calculateAngle(
             leftShoulder,
@@ -1301,6 +1304,7 @@ class AnalysisService {
         }
         results['injuryRiskDetected'] = kneeValgusRisk || kneeOverToeRisk;
         Map<String, dynamic> squrt_map = {
+          "id": LoginScreen.id,
           "leftKneeAngle": _calculateAngle(leftHip, leftKnee, leftAnkle),
           "rightKneeAngle": _calculateAngle(rightHip, rightKnee, rightAnkle),
           "squatDepth":
@@ -1334,6 +1338,7 @@ class AnalysisService {
         results['injuryRiskDetected'] = false;
 
         Map<String, dynamic> bicepCurl_map = {
+          "id": LoginScreen.id,
           "leftElbowAngle": _calculateAngle(leftShoulder, leftElbow, leftWrist),
           "leftWristVelocity":
               _calculateDistance(
@@ -1365,7 +1370,10 @@ class AnalysisService {
         results['armStraight'] = isArmStraight;
         // Risk (illegal action) is true if arm bends too much
         results['injuryRiskDetected'] = !isArmStraight;
-        Map<String, dynamic> cricket_map = {"elbowAngle": elbowAngle};
+        Map<String, dynamic> cricket_map = {
+          "id": LoginScreen.id,
+          "elbowAngle": elbowAngle,
+        };
         firebaseFirestore
             .collection("Result")
             .doc("Analyst")
@@ -1562,6 +1570,7 @@ class ResultPage extends StatelessWidget {
         ];
         Map<String, dynamic> general_map = {};
         general_map.addAll({
+          "id": LoginScreen.id,
           "Average_Posture_Score": avgPostureScore.toStringAsFixed(1),
           "Injury_Risk": injuryRiskPercent.toStringAsFixed(0),
           "leftElbowAngle": _getAverage('leftElbowAngle').toStringAsFixed(1),
@@ -1605,6 +1614,7 @@ class ResultPage extends StatelessWidget {
         ];
         Map<String, dynamic> squrt = {};
         squrt.addAll({
+          "id": LoginScreen.id,
           "Average_Posture_Score": avgPostureScore.toStringAsFixed(1),
           "Injury_Risk": injuryRiskPercent.toStringAsFixed(0),
           "leftKneeAngle": _getRange('leftKneeAngle'),
@@ -1645,6 +1655,7 @@ class ResultPage extends StatelessWidget {
         ];
         Map<String, dynamic> bicepCurl_map = {};
         bicepCurl_map.addAll({
+          "id": LoginScreen.id,
           "Average_Posture_Score": avgPostureScore.toStringAsFixed(1),
           "Injury_Risk": injuryRiskPercent.toStringAsFixed(0),
           "leftElbowAngle": _getRange('leftElbowAngle'),
@@ -1687,6 +1698,7 @@ class ResultPage extends StatelessWidget {
         ];
         Map<String, dynamic> cricket_map = {};
         cricket_map.addAll({
+          "id": LoginScreen.id,
           "Average_Posture_Score": avgPostureScore.toStringAsFixed(1),
           "Injury_Risk": injuryRiskPercent.toStringAsFixed(0),
           "elbowAngle": _getAverage('elbowAngle'),

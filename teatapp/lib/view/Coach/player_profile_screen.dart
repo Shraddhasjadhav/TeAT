@@ -88,8 +88,13 @@ class PlayerProfileScreen extends StatelessWidget {
               ),
             ];
           },
-          body: const TabBarView(
-            children: [OverviewTab(), StatsTab(), VideosTab(), FeedbackTab()],
+          body: TabBarView(
+            children: [
+              const OverviewTab(),
+              const StatsTab(),
+              VideosTab(),
+              const FeedbackTab(),
+            ],
           ),
         ),
       ),

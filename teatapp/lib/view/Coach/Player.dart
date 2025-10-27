@@ -1,6 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-// 1. Import the animation package
+
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:teatapp/view/Coach/player_profile_screen.dart';
 
@@ -12,6 +13,8 @@ class Player extends StatefulWidget {
 }
 
 class _PlayerState extends State<Player> {
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  List<Map<String, dynamic>> player = [];
   final List<String?> _sportOptions = [
     "All",
     "BasketBall",
@@ -25,13 +28,28 @@ class _PlayerState extends State<Player> {
   @override
   void initState() {
     super.initState();
-    _selectiveIndex = _sportOptions[0]; // Set an initial value
+    setState(() {
+      _selectiveIndex = _sportOptions[0];
+    });
+
+    _getData(); // Set an initial value
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  _getData() async {
+    QuerySnapshot<Map<String, dynamic>> playerData =
+        await _firebaseFirestore.collection("Player").get();
+
+    setState(() {
+      for (var ele in playerData.docs) {
+        player.add(ele.data());
+      }
+    });
   }
 
   @override
@@ -105,7 +123,7 @@ class _PlayerState extends State<Player> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildFilterDropdown(),
-                    _buildFilterDropdown(), // Duplicated for example
+                    // Duplicated for example
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -114,7 +132,7 @@ class _PlayerState extends State<Player> {
                   child: AnimationLimiter(
                     // 2. Wrap ListView with AnimationLimiter
                     child: ListView.builder(
-                      itemCount: 10, // Increased item count for demonstration
+                      itemCount: player.length,
                       itemBuilder: (context, index) {
                         // 3. Wrap each item with animation widgets
                         return AnimationConfiguration.staggeredList(
@@ -217,12 +235,13 @@ class _PlayerState extends State<Player> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Alex Johnson',
+                        player[index]["Name"] ?? "Loading",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -275,7 +294,10 @@ class _PlayerState extends State<Player> {
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => PlayerProfileScreen(),
+                              builder:
+                                  (context) => PlayerProfileScreen(
+                                    playerData: player[index],
+                                  ),
                             ),
                           );
                         },

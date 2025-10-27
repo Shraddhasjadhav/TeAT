@@ -1,29 +1,48 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:intl/intl.dart';
 import 'package:teatapp/view/Coach/tabs/video_card.dart';
 
-class VideosTab extends StatelessWidget {
-  VideosTab({super.key});
+class VideosTab extends StatefulWidget {
+  final String email;
+  VideosTab({required this.email, super.key});
 
-  final List<Map<String, dynamic>> cards = [
-    {
-      "videoUrl": "https://www.pexels.com/download/video/7198697/",
+  get email_id => email;
+  @override
+  State<VideosTab> createState() => _VideosTabState(email_id: email_id);
+}
 
-      "title": "Default Video",
-      "date": DateFormat.yMd().format(DateTime.now()),
-      "views": "12",
-      "tag": "Player Video",
-    },
-    {
-      "videoUrl": "https://www.pexels.com/download/video/7198697/",
+class _VideosTabState extends State<VideosTab> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _getData();
+  }
 
-      "title": "Speed Training Session",
-      "date": "June 18, 2024",
-      "views": "12",
-      "tag": "Training",
-    },
-  ];
+  final FirebaseFirestore _firebaseStorage = FirebaseFirestore.instance;
+  final String email_id;
+  _VideosTabState({required this.email_id});
+  final Map<String, dynamic> Links = {};
+  _getData() async {
+    QuerySnapshot<Map<String, dynamic>> data =
+        await _firebaseStorage.collection("videos").get();
+    setState(() {
+      log("set");
+      for (var ele in data.docs) {
+        log("add");
+        if (ele.data()["email"] == email_id) {
+          card.add(ele.data());
+        }
+      }
+    });
+  }
+
+  List<Map<String, dynamic>> card = [];
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +55,7 @@ class VideosTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Uploaded Videos (${cards.length})",
+                "Uploaded Videos (${card.length})",
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -77,17 +96,14 @@ class VideosTab extends StatelessWidget {
         ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: cards.length,
+          itemCount: card.length,
           itemBuilder: (context, index) {
-            final cardData = cards[index];
+            final cardData = card[index];
 
             return _card(
               videoUrl: cardData["videoUrl"],
 
-              title: cardData["title"],
-              date: cardData["date"],
-              views: cardData["views"],
-              tag: cardData["tag"],
+              date: cardData["uploadedAt"],
             );
           },
         ),
@@ -95,14 +111,7 @@ class VideosTab extends StatelessWidget {
     );
   }
 
-  FadeInUp _card({
-    required String videoUrl,
-
-    required String title,
-    required String date,
-    required String views,
-    required String tag,
-  }) {
+  FadeInUp _card({required String videoUrl, required Timestamp date}) {
     return FadeInUp(
       delay: const Duration(milliseconds: 400),
 
@@ -111,10 +120,10 @@ class VideosTab extends StatelessWidget {
         child: VideoCard(
           videoUrl: videoUrl,
           thumbnailUrl: "assets/Images/Logo.jpg",
-          title: title,
+          title: "Uploaed Video",
           date: date,
-          views: views,
-          tag: tag,
+
+          tag: "Player Video",
         ),
       ),
     );

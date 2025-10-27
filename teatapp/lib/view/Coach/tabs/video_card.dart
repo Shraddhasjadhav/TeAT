@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
@@ -6,8 +7,8 @@ class VideoCard extends StatefulWidget {
   final String videoUrl;
   final String thumbnailUrl;
   final String title;
-  final String date;
-  final String views;
+  final Timestamp date;
+
   final String tag;
 
   const VideoCard({
@@ -16,7 +17,7 @@ class VideoCard extends StatefulWidget {
     required this.thumbnailUrl,
     required this.title,
     required this.date,
-    required this.views,
+
     required this.tag,
   });
 
@@ -45,7 +46,7 @@ class _VideoCardState extends State<VideoCard> {
       placeholder: Center(
         child: Image.network(
           widget.thumbnailUrl,
-          fit: BoxFit.cover,
+          fit: BoxFit.fitWidth,
           width: double.infinity,
           height: double.infinity,
         ),
@@ -123,7 +124,10 @@ class _VideoCardState extends State<VideoCard> {
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
-                      onPressed: _initPlayer, // Triggers the player
+                      onPressed: () {
+                        _initPlayer;
+                        CircularProgressIndicator();
+                      }, // Triggers the player
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6A3DE8),
                         foregroundColor: Colors.white,

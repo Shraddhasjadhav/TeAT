@@ -5,6 +5,7 @@ import 'package:teatapp/view/Athelete/Sports_Page.dart';
 import 'dart:math';
 
 import 'package:teatapp/view/Athelete/result.dart';
+import 'package:teatapp/view/Coach/Analytics_performance.dart';
 
 class AnalyticsOverview extends StatefulWidget {
   const AnalyticsOverview({super.key});
@@ -149,8 +150,7 @@ class _CoachHomeState extends State<AnalyticsOverview>
                           _buildHeader(),
                           const SizedBox(height: 30),
                           _buildSectionTitle("Performance Summary"),
-                          const SizedBox(height: 20),
-                          _buildButton(),
+
                           const SizedBox(height: 20),
                           _buildSummaryCards(),
                           const SizedBox(height: 30),
@@ -206,7 +206,15 @@ class _CoachHomeState extends State<AnalyticsOverview>
 
               foregroundColor: Colors.black,
             ),
-            onPressed: () {},
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) {
+                    return AnalyticsPerformance();
+                  },
+                ),
+              );
+            },
             child: Text("Performance"),
           ),
           const SizedBox(width: 20),

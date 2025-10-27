@@ -156,30 +156,32 @@ class _Result_pageState extends State<Result_page>
             .collection("squrt")
             .get();
 
-    for (var ele in bicepCurl_Analyst.docs) {
-      bicepCurl_Analyst_List.add(ele.data());
-    }
-    for (var ele in cricket_Analyst.docs) {
-      cricket_Analyst_List.add(ele.data());
-    }
-    for (var ele in squrt_Analyst.docs) {
-      squrt_Analyst_List.add(ele.data());
-    }
-    for (var ele in general_Analyst.docs) {
-      general_Analyst_List.add(ele.data());
-    }
-    for (var ele in bicepCurl_Type.docs) {
-      bicepCurl_Type_List.add(ele.data());
-    }
-    for (var ele in cricket_Type.docs) {
-      cricket_Type_List.add(ele.data());
-    }
-    for (var ele in general_Type.docs) {
-      general_Type_List.add(ele.data());
-    }
-    for (var ele in squrt_Type.docs) {
-      squrt_Type_List.add(ele.data());
-    }
+    setState(() {
+      for (var ele in bicepCurl_Analyst.docs) {
+        bicepCurl_Analyst_List.add(ele.data());
+      }
+      for (var ele in cricket_Analyst.docs) {
+        cricket_Analyst_List.add(ele.data());
+      }
+      for (var ele in squrt_Analyst.docs) {
+        squrt_Analyst_List.add(ele.data());
+      }
+      for (var ele in general_Analyst.docs) {
+        general_Analyst_List.add(ele.data());
+      }
+      for (var ele in bicepCurl_Type.docs) {
+        bicepCurl_Type_List.add(ele.data());
+      }
+      for (var ele in cricket_Type.docs) {
+        cricket_Type_List.add(ele.data());
+      }
+      for (var ele in general_Type.docs) {
+        general_Type_List.add(ele.data());
+      }
+      for (var ele in squrt_Type.docs) {
+        squrt_Type_List.add(ele.data());
+      }
+    });
   }
 
   // Main UI
@@ -384,17 +386,19 @@ class _Result_pageState extends State<Result_page>
                           children: [
                             Icon_list[index],
                             const SizedBox(width: 10),
-                            Text(
-                              index == 1
-                                  ? squrt_Type_List[0]["Average_Posture_Score"]
-                                      .toString()
-                                  : squrt_Type_List[0]["Injury_Risk"]
-                                      .toString(),
-                              style: GoogleFonts.quicksand(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            squrt_Type_List.isEmpty
+                                ? const CircularProgressIndicator()
+                                : Text(
+                                  index == 1
+                                      ? squrt_Type_List[0]["Average_Posture_Score"]
+                                          .toString()
+                                      : squrt_Type_List[0]["Injury_Risk"]
+                                          .toString(),
+                                  style: GoogleFonts.quicksand(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                           ],
                         ),
                       ),

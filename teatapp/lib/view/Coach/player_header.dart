@@ -1,10 +1,21 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class PlayerHeader extends StatelessWidget {
-  const PlayerHeader({super.key});
+class PlayerHeader extends StatefulWidget {
+  final String playerData;
+
+  PlayerHeader({required this.playerData, super.key});
+
+  @override
+  State<PlayerHeader> createState() => _PlayerHeaderState();
+}
+
+class _PlayerHeaderState extends State<PlayerHeader> {
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
 
   @override
   Widget build(BuildContext context) {
+    final player = widget.playerData;
     return Column(
       children: [
         const Text(
@@ -35,8 +46,8 @@ class PlayerHeader extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Alex Johnson",
+                Text(
+                  player ?? "Loading",
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

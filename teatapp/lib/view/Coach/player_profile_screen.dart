@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:teatapp/view/Coach/coach_BottomNavigationBar.dart';
 import 'package:teatapp/view/Coach/player_header.dart';
@@ -6,11 +8,25 @@ import 'tabs/stats_tab.dart';
 import 'tabs/videos_tab.dart';
 import 'tabs/feedback_tab.dart';
 
-class PlayerProfileScreen extends StatelessWidget {
-  const PlayerProfileScreen({super.key});
+class PlayerProfileScreen extends StatefulWidget {
+  final Map<String, dynamic> playerData;
+  PlayerProfileScreen({required this.playerData, super.key});
+
+  @override
+  State<PlayerProfileScreen> createState() => _PlayerProfileScreenState();
+}
+
+class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  List<Map<String, dynamic>> player = [];
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final player = widget.playerData;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
@@ -32,11 +48,11 @@ class PlayerProfileScreen extends StatelessWidget {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.only(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
                         top: 60.0,
                       ), // Adjust for status bar
-                      child: PlayerHeader(),
+                      child: PlayerHeader(playerData: player["Name"]),
                     ),
                   ),
                 ),
@@ -92,7 +108,7 @@ class PlayerProfileScreen extends StatelessWidget {
             children: [
               const OverviewTab(),
               const StatsTab(),
-              VideosTab(),
+              VideosTab(email: player["Email"]),
               const FeedbackTab(),
             ],
           ),

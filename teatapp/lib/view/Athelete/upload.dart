@@ -409,8 +409,6 @@ class _HomePageState extends State<HomePage> {
     File file = File(videoFile.path);
 
     try {
-      // Show a loading indicator (Optional)
-      // (e.g., setState(() => _isUploading = true);)
       print("Starting video upload: $fileName");
 
       TaskSnapshot uploadTask = await firebaseStorage
@@ -422,6 +420,7 @@ class _HomePageState extends State<HomePage> {
 
       Map<String, dynamic> data = {
         "id": LoginScreen.id,
+        "email": LoginScreen.email,
         "videoUrl": downloadUrl,
         "uploadedAt": FieldValue.serverTimestamp(),
       };

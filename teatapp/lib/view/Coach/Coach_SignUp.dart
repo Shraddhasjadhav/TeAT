@@ -257,6 +257,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                                     "Mobile Number": mobile.text.trim(),
                                     "Email": user.text.trim(),
                                     "expert": expert.text.trim(),
+                                    "status": "active",
                                     // 1. DO NOT store the password
                                   };
 

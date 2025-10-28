@@ -1,7 +1,6 @@
 import 'package:teatapp/view/Athelete/Find_coach_screen.dart';
 import 'package:teatapp/view/Athelete/Home_Page.dart';
 import 'package:teatapp/view/Athelete/Player_Profile.dart';
-import 'package:teatapp/view/Athelete/Player_result.dart';
 import 'package:teatapp/view/Athelete/Profile_Page.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';
@@ -23,7 +22,6 @@ class _NavigationBarExampleState extends State<NavigationBarExample> {
     HomePage(),
     FindCoachScreen(),
     Result_page(),
-    //Result_Screen(),
     SportsPage(),
     PlayerProfile(),
     SettingPage(),

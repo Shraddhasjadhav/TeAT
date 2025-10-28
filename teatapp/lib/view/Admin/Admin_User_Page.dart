@@ -1,5 +1,9 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+// AdminUserPage remains unchanged as its logic was correct.
 class AdminUserPage extends StatefulWidget {
   const AdminUserPage({super.key});
 
@@ -134,118 +138,172 @@ class _AdminUserPageState extends State<AdminUserPage> {
 }
 
 // --------------------- Clients ---------------------
-class ClientList extends StatelessWidget {
+// REFACTORED to use FutureBuilder
+class ClientList extends StatefulWidget {
   final String searchQuery;
-  ClientList({super.key, required this.searchQuery});
+  const ClientList({super.key, required this.searchQuery});
 
-  final List<Map<String, String>> clients = [
-    {'name': 'Alex Thompson', 'email': 'alex.t@email.com', 'status': 'Active'},
-    {
-      'name': 'Sarah Martinez',
-      'email': 'sarah.m@email.com',
-      'status': 'Active',
-    },
-    {'name': 'David Chen', 'email': 'david.c@email.com', 'status': 'Active'},
-    {'name': 'Emma Wilson', 'email': 'emma.w@email.com', 'status': 'Blocked'},
-    {
-      'name': 'Michael Brown',
-      'email': 'michael.b@email.com',
-      'status': 'Active',
-    },
-  ];
+  @override
+  State<ClientList> createState() => _ClientListState();
+}
+
+class _ClientListState extends State<ClientList> {
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  // ADDED: Store the Future in a state variable to prevent re-fetching on every build
+  late Future<QuerySnapshot<Map<String, dynamic>>> _playerFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    // CHANGED: Initialize the future here instead of calling _getData
+    _playerFuture = _firebaseFirestore.collection("Player").get();
+    log("ClientList: initState - Fetching Players");
+  }
 
   @override
   Widget build(BuildContext context) {
-    final filtered =
-        clients.where((c) {
-          final name = c['name']!.toLowerCase();
-          final email = c['email']!.toLowerCase();
-          return name.contains(searchQuery) || email.contains(searchQuery);
-        }).toList();
+    log("ClientList: build");
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: filtered.length + 2,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: Text(
-                    'User',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'Status',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    'Action',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
+    // CHANGED: Use FutureBuilder to handle loading, error, and data states
+    return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      future: _playerFuture,
+      builder: (context, snapshot) {
+        // Handle loading state
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        // Handle error state
+        if (snapshot.hasError) {
+          log("ClientList Error: ${snapshot.error}");
+          return const Center(
+            child: Text("An error occurred loading clients."),
           );
-        } else if (index == 1) {
-          return const Divider();
-        } else {
-          final client = filtered[index - 2];
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Colors.purple,
-                        child: Text(client['name']![0]),
+        }
+
+        // Handle no data state
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No clients found."));
+        }
+
+        // --- Data successfully loaded ---
+        // FIXED: Process the data directly from the snapshot.
+        // This solves the logical error where you manually added "status: Active".
+        // We now assume the 'status' field comes from the Firestore document.
+        final allPlayers =
+            snapshot.data!.docs.map((doc) => doc.data()).toList();
+
+        final filtered =
+            allPlayers.where((c) {
+              // ADDED: Null-safety checks
+              final name = (c['Name'] ?? '').toLowerCase();
+              final email = (c['Email'] ?? '').toLowerCase();
+              return name.contains(widget.searchQuery) ||
+                  email.contains(widget.searchQuery);
+            }).toList();
+
+        // ADDED: Show a message if search yields no results
+        if (filtered.isEmpty && widget.searchQuery.isNotEmpty) {
+          return Center(
+            child: Text("No clients match '${widget.searchQuery}'."),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: filtered.length + 2, // +2 for header and divider
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              // Header row
+              return const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        'User',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        'Status',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        'Action',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            } else if (index == 1) {
+              return const Divider();
+            } else {
+              final client = filtered[index - 2];
+              // ADDED: Null safety checks for data access
+              final String name = client['Name'] ?? 'No Name';
+              final String email = client['Email'] ?? 'No Email';
+              final String status = client['status'] ?? 'Unknown';
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Row(
                         children: [
-                          _highlightedText(client['name']!, searchQuery),
-                          _highlightedText(
-                            client['email']!,
-                            searchQuery,
-                            isEmail: true,
+                          CircleAvatar(
+                            backgroundColor: Colors.purple,
+                            child: Text(name.isNotEmpty ? name[0] : '?'),
+                          ),
+                          const SizedBox(width: 8),
+                          // ADDED: Flexible to prevent text overflow
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _highlightedText(name, widget.searchQuery),
+                                _highlightedText(
+                                  email,
+                                  widget.searchQuery,
+                                  isEmail: true,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(flex: 2, child: StatusBadge(status: status)),
+                    Expanded(
+                      flex: 1,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  flex: 2,
-                  child: StatusBadge(status: client['status']!),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: IconButton(
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: () {},
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
+              );
+            }
+          },
+        );
       },
     );
   }
 
+  // highlightedText method is unchanged
   Widget _highlightedText(String text, String query, {bool isEmail = false}) {
     if (query.isEmpty || !text.toLowerCase().contains(query)) {
       return Text(
@@ -254,6 +312,7 @@ class ClientList extends StatelessWidget {
           fontSize: isEmail ? 12 : 14,
           color: isEmail ? Colors.grey : Colors.black,
         ),
+        overflow: TextOverflow.ellipsis, // ADDED: Prevent overflow
       );
     }
 
@@ -288,151 +347,188 @@ class ClientList extends StatelessWidget {
           ),
         ],
       ),
+      overflow: TextOverflow.ellipsis, // ADDED: Prevent overflow
     );
   }
 }
 
 // --------------------- Coaches ---------------------
-class CoachList extends StatelessWidget {
+// REFACTORED: Converted from StatelessWidget to StatefulWidget to fetch data
+class CoachList extends StatefulWidget {
   final String searchQuery;
-  CoachList({super.key, required this.searchQuery});
+  const CoachList({super.key, required this.searchQuery});
 
-  final List<Map<String, dynamic>> coaches = [
-    {
-      'name': 'John Smith',
-      'email': 'john.s@email.com',
-      'players': 12,
-      'status': 'Active',
-    },
-    {
-      'name': 'Lisa Wong',
-      'email': 'lisa.w@email.com',
-      'players': 15,
-      'status': 'Active',
-    },
-    {
-      'name': 'Mike Ross',
-      'email': 'mike.r@email.com',
-      'players': 10,
-      'status': 'Active',
-    },
-    {
-      'name': 'Rachel Green',
-      'email': 'rachel.g@email.com',
-      'players': 8,
-      'status': 'Active',
-    },
-    {
-      'name': 'Tom Anderson',
-      'email': 'tom.a@email.com',
-      'players': 0,
-      'status': 'Blocked',
-    },
-  ];
+  @override
+  State<CoachList> createState() => _CoachListState();
+}
+
+class _CoachListState extends State<CoachList> {
+  // ADDED: Firestore instance and Future variable
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  late Future<QuerySnapshot<Map<String, dynamic>>> _coachFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    // ADDED: Fetch data from "Coach" collection (adjust collection name if different)
+    _coachFuture = _firebaseFirestore.collection("Coach").get();
+    log("CoachList: initState - Fetching Coaches");
+  }
+
+  // REMOVED: The hardcoded 'coaches' list is no longer needed
+  // final List<Map<String, dynamic>> coaches = [ ... ];
 
   @override
   Widget build(BuildContext context) {
-    final filtered =
-        coaches.where((c) {
-          final name = c['name'].toLowerCase();
-          final email = c['email'].toLowerCase();
-          return name.contains(searchQuery) || email.contains(searchQuery);
-        }).toList();
+    log("CoachList: build");
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: filtered.length + 2,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    'Coach',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'Assigned',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'Status',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    'Action',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
+    // ADDED: FutureBuilder to fetch and display live data
+    return FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      future: _coachFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          log("CoachList Error: ${snapshot.error}");
+          return const Center(
+            child: Text("An error occurred loading coaches."),
           );
-        } else if (index == 1) {
-          return const Divider();
-        } else {
-          final coach = filtered[index - 2];
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Colors.purple,
-                        child: Text(coach['name'][0]),
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No coaches found."));
+        }
+
+        // FIXED: Process data from snapshot, not hardcoded list
+        final allCoaches =
+            snapshot.data!.docs.map((doc) => doc.data()).toList();
+
+        final filtered =
+            allCoaches.where((c) {
+              final name = (c['Name'] ?? '').toLowerCase();
+              final email = (c['Email'] ?? '').toLowerCase();
+              return name.contains(widget.searchQuery) ||
+                  email.contains(widget.searchQuery);
+            }).toList();
+
+        if (filtered.isEmpty && widget.searchQuery.isNotEmpty) {
+          return Center(
+            child: Text("No coaches match '${widget.searchQuery}'."),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: filtered.length + 2,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              // Header row
+              return const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'Coach',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        'Assigned',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        'Status',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        'Action',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            } else if (index == 1) {
+              return const Divider();
+            } else {
+              final coach = filtered[index - 2];
+              // ADDED: Null safety checks
+              final String name = coach['Name'] ?? 'No Name';
+              final String email = coach['Email'] ?? 'No Email';
+              final String status = coach['status'] ?? 'Unknown';
+              final int players = coach['players'] ?? 0;
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Row(
                         children: [
-                          _highlightedText(coach['name'], searchQuery),
-                          _highlightedText(
-                            coach['email'],
-                            searchQuery,
-                            isEmail: true,
+                          CircleAvatar(
+                            backgroundColor: Colors.purple,
+                            child: Text(name.isNotEmpty ? name[0] : '?'),
+                          ),
+                          const SizedBox(width: 8),
+                          // ADDED: Flexible to prevent text overflow
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _highlightedText(name, widget.searchQuery),
+                                _highlightedText(
+                                  email,
+                                  widget.searchQuery,
+                                  isEmail: true,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        "$players players",
+                        style: const TextStyle(color: Colors.blue),
+                      ),
+                    ),
+                    Expanded(flex: 2, child: StatusBadge(status: status)),
+                    Expanded(
+                      flex: 1,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    "${coach['players']} players",
-                    style: const TextStyle(color: Colors.blue),
-                  ),
-                ),
-                Expanded(flex: 2, child: StatusBadge(status: coach['status'])),
-                Expanded(
-                  flex: 1,
-                  child: IconButton(
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: () {},
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
+              );
+            }
+          },
+        );
       },
     );
   }
 
+  // highlightedText method is unchanged, but copied here for completeness
   Widget _highlightedText(String text, String query, {bool isEmail = false}) {
     if (query.isEmpty || !text.toLowerCase().contains(query)) {
       return Text(
@@ -441,6 +537,7 @@ class CoachList extends StatelessWidget {
           fontSize: isEmail ? 12 : 14,
           color: isEmail ? Colors.grey : Colors.black,
         ),
+        overflow: TextOverflow.ellipsis,
       );
     }
 
@@ -475,11 +572,13 @@ class CoachList extends StatelessWidget {
           ),
         ],
       ),
+      overflow: TextOverflow.ellipsis,
     );
   }
 }
 
 // --------------------- Status Badge ---------------------
+// StatusBadge remains unchanged as its logic was correct.
 class StatusBadge extends StatelessWidget {
   final String status;
 

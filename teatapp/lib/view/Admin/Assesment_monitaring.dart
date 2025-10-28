@@ -14,45 +14,45 @@ class _AssessmentMonitoringPageState extends State<AssessmentMonitoringPage> {
   // Demo Data
   final List<Map<String, dynamic>> assessments = [
     {
-      'name': 'Michael Chen',
+      'name': 'Suhas',
       'status': 'Completed',
-      'coach': 'John Smith',
+      'coach': 'Mahesh',
       'sport': 'Basketball',
       'date': '2024-10-05',
       'score': '92',
       'statusColor': Colors.green,
     },
     {
-      'name': 'James Wilson',
+      'name': 'Shraddha',
       'status': 'Completed',
-      'coach': 'Mike Ross',
+      'coach': 'Rajnandini',
       'sport': 'Tennis',
       'date': '2024-10-07',
       'score': '85',
       'statusColor': Colors.green,
     },
     {
-      'name': 'Emily Davis',
+      'name': 'Shruti',
       'status': 'Ongoing',
-      'coach': 'Lisa Wong',
+      'coach': 'Sofiya',
       'sport': 'Soccer',
       'date': '2024-10-08',
       'progress': 0.65,
       'statusColor': Colors.blue,
     },
     {
-      'name': 'Chris Martinez',
+      'name': 'Bob',
       'status': 'Ongoing',
-      'coach': 'Rachel Green',
+      'coach': 'Rocky',
       'sport': 'Swimming',
       'date': '2024-10-08',
       'progress': 0.45,
       'statusColor': Colors.blue,
     },
     {
-      'name': 'Sarah Johnson',
+      'name': 'Rajesh',
       'status': 'Scheduled',
-      'coach': 'John Smith',
+      'coach': 'John',
       'sport': 'Basketball',
       'date': '2024-10-10',
       'statusColor': Colors.amber,
@@ -95,7 +95,7 @@ class _AssessmentMonitoringPageState extends State<AssessmentMonitoringPage> {
 
               // ======== STATUS CARDS ========
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Row(
                   children: const [
                     Expanded(
@@ -133,29 +133,33 @@ class _AssessmentMonitoringPageState extends State<AssessmentMonitoringPage> {
               // ======== FILTER BAR ========
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      for (var filter in [
-                        'All Assessments',
-                        'Completed',
-                        'Ongoing',
-                        'Scheduled',
-                      ])
-                        GestureDetector(
-                          onTap: () => setState(() => selectedFilter = filter),
-                          child: FilterChipWidget(
-                            label: filter,
-                            selected: selectedFilter == filter,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        for (var filter in [
+                          'All Assessments',
+                          'Completed',
+                          'Ongoing',
+                          'Scheduled',
+                        ])
+                          GestureDetector(
+                            onTap:
+                                () => setState(() => selectedFilter = filter),
+                            child: FilterChipWidget(
+                              label: filter,
+                              selected: selectedFilter == filter,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

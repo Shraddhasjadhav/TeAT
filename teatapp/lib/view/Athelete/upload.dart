@@ -41,20 +41,20 @@
 //         // Set the default font to Quicksand
 //         textTheme: GoogleFonts.quicksandTextTheme(Theme.of(context).textTheme),
 //       ),
-//       home: const HomePage(),
+//       home: const upload_homepage(),
 //     );
 //   }
 // }
 
 // // --- NEW Home Page (Based on your Upload_video UI) ---
-// class HomePage extends StatefulWidget {
-//   const HomePage({super.key});
+// class upload_homepage extends StatefulWidget {
+//   const upload_homepage({super.key});
 
 //   @override
-//   State<HomePage> createState() => _HomePageState();
+//   State<upload_homepage> createState() => _HomePageState();
 // }
 
-// class _HomePageState extends State<HomePage> {
+// class _HomePageState extends State<upload_homepage> {
 //   // --- From your UI code ---
 //   late VideoPlayerController _controller;
 
@@ -259,20 +259,24 @@ class PoseDetectorApp extends StatelessWidget {
         // Set the default font to Quicksand
         textTheme: GoogleFonts.quicksandTextTheme(Theme.of(context).textTheme),
       ),
-      home: const HomePage(),
+      home: const upload_homepage(),
     );
   }
 }
 
 // --- NEW Home Page (Based on your Upload_video UI) ---
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class upload_homepage extends StatefulWidget {
+  const upload_homepage({super.key});
+  static late String selectdoption;
+  static set selectdoption_set(String ele) {
+    selectdoption = ele;
+  }
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<upload_homepage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<upload_homepage> {
   // --- From your UI code ---
   late VideoPlayerController _controller;
 
@@ -280,6 +284,7 @@ class _HomePageState extends State<HomePage> {
   AnalysisType _selectedType = AnalysisType.general;
   final ImagePicker _picker = ImagePicker();
 
+  static late String selectdoption;
   FirebaseStorage firebaseStorage = FirebaseStorage.instance;
   FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
 
@@ -570,7 +575,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                             decoration: BoxDecoration(
                               // Add a semi-transparent background
-                              color: Colors.black.withOpacity(
+                              color: Colors.white.withOpacity(
                                 0.4,
                               ), // Slightly more opaque
                               borderRadius: BorderRadius.circular(
@@ -645,6 +650,8 @@ class _HomePageState extends State<HomePage> {
                                     if (type != null) {
                                       setState(() {
                                         _selectedType = type;
+                                        upload_homepage.selectdoption =
+                                            type.toString();
                                       });
                                     }
                                   },
@@ -1493,7 +1500,7 @@ class ResultPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => HomePage()),
+            MaterialPageRoute(builder: (context) => upload_homepage()),
             (Route<dynamic> route) => true,
           );
         },
@@ -1990,20 +1997,20 @@ class PosePainter extends CustomPainter {
 //         // Set the default font to Quicksand
 //         textTheme: GoogleFonts.quicksandTextTheme(Theme.of(context).textTheme),
 //       ),
-//       home: const HomePage(),
+//       home: const upload_homepage(),
 //     );
 //   }
 // }
 
 // // --- NEW Home Page (Based on your Upload_video UI) ---
-// class HomePage extends StatefulWidget {
-//   const HomePage({super.key});
+// class upload_homepage extends StatefulWidget {
+//   const upload_homepage({super.key});
 
 //   @override
-//   State<HomePage> createState() => _HomePageState();
+//   State<upload_homepage> createState() => _HomePageState();
 // }
 
-// class _HomePageState extends State<HomePage> {
+// class _HomePageState extends State<upload_homepage> {
 //   // --- From your UI code ---
 //   late VideoPlayerController _controller;
 
@@ -3161,7 +3168,7 @@ class PosePainter extends CustomPainter {
 //       floatingActionButton: FloatingActionButton(
 //         onPressed: () {
 //           Navigator.of(context).pushAndRemoveUntil(
-//             MaterialPageRoute(builder: (context) => HomePage()),
+//             MaterialPageRoute(builder: (context) => upload_homepage()),
 //             (Route<dynamic> route) => true,
 //           );
 //         },
@@ -3598,20 +3605,20 @@ class PosePainter extends CustomPainter {
 //         // Set the default font to Quicksand
 //         textTheme: GoogleFonts.quicksandTextTheme(Theme.of(context).textTheme),
 //       ),
-//       home: const HomePage(),
+//       home: const upload_homepage(),
 //     );
 //   }
 // }
 
 // // --- NEW Home Page (Based on your Upload_video UI) ---
-// class HomePage extends StatefulWidget {
-//   const HomePage({super.key});
+// class upload_homepage extends StatefulWidget {
+//   const upload_homepage({super.key});
 
 //   @override
-//   State<HomePage> createState() => _HomePageState();
+//   State<upload_homepage> createState() => _HomePageState();
 // }
 
-// class _HomePageState extends State<HomePage> {
+// class _HomePageState extends State<upload_homepage> {
 //   // --- From your UI code ---
 //   late VideoPlayerController _controller;
 
@@ -4609,7 +4616,7 @@ class PosePainter extends CustomPainter {
 //       floatingActionButton: FloatingActionButton(
 //         onPressed: () {
 //           Navigator.of(context).pushAndRemoveUntil(
-//             MaterialPageRoute(builder: (context) => HomePage()),
+//             MaterialPageRoute(builder: (context) => upload_homepage()),
 //             (Route<dynamic> route) => true,
 //           );
 //         },

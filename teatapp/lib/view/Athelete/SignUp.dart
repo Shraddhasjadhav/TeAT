@@ -98,16 +98,7 @@ class _SignupscreenState extends State<SignupScreen>
                           width: 140,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color.fromRGBO(38, 1, 243, 1),
-                                Color.fromRGBO(23, 1, 223, 1),
-                                Color.fromRGBO(136, 2, 224, 1),
-                                Color.fromRGBO(231, 3, 220, 0.702),
-                              ],
-                            ),
+
                             boxShadow: [
                               BoxShadow(
                                 color: Color.fromRGBO(79, 70, 229, 0.3),
@@ -116,10 +107,9 @@ class _SignupscreenState extends State<SignupScreen>
                               ),
                             ],
                           ),
-                          child: const Center(
-                            child: Text(
-                              "🏃‍♂️",
-                              style: TextStyle(fontSize: 50),
+                          child: Center(
+                            child: ClipOval(
+                              child: Image.asset("assets/Images/Logo.jpg"),
                             ),
                           ),
                         ),
@@ -249,6 +239,7 @@ class _SignupscreenState extends State<SignupScreen>
                                     "Gender": sex.text.trim(),
                                     "Mobile Number": mobile.text.trim(),
                                     "Email": user.text.trim(),
+                                    "status": "active",
 
                                     // 1. DO NOT store the password
                                   };

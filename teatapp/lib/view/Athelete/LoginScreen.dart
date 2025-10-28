@@ -140,18 +140,11 @@ class _LoginscreenState extends State<LoginScreen>
                             child: Column(
                               children: [
                                 Container(
-                                  height: 120,
-                                  width: 120,
+                                  height: 150,
+                                  width: 200,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    gradient: const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color.fromRGBO(38, 1, 243, 1),
-                                        Color.fromRGBO(136, 2, 224, 1),
-                                      ],
-                                    ),
+                                    borderRadius: BorderRadius.circular(50),
+
                                     boxShadow: [
                                       BoxShadow(
                                         color: Color.fromRGBO(79, 70, 229, 0.3),
@@ -160,11 +153,12 @@ class _LoginscreenState extends State<LoginScreen>
                                       ),
                                     ],
                                   ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.run_circle_outlined,
-                                      size: 100,
-                                      color: Colors.white,
+                                  child: Center(
+                                    child: ClipOval(
+                                      child: Image.asset(
+                                        "assets/Images/Logo.jpg",
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
                                 ),

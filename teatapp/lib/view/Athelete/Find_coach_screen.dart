@@ -362,6 +362,7 @@
 // }
 import 'dart:developer';
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -375,10 +376,27 @@ class FindCoachScreen extends StatefulWidget {
 }
 
 class _FindCoachScreenState extends State<FindCoachScreen> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _getData();
+  }
+
   final ImagePicker _imagePicker = ImagePicker();
+  FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   XFile? selectedImgFile;
   String searchQuery = "";
 
+  _getData() async {
+    QuerySnapshot<Map<String, dynamic>> data =
+        await _firebaseFirestore.collection("Player").get();
+    for (var ele in data.docs) {
+      coach.add(ele.data());
+    }
+  }
+
+  List<Map<String, dynamic>> coach = [];
   // Sample coach data (for UI demo)
   final List<Map<String, dynamic>> coaches = [
     {
@@ -452,9 +470,9 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
   Widget build(BuildContext context) {
     // 🔍 Filter coaches based on search
     final filteredCoaches =
-        coaches.where((coach) {
-          final name = coach["name"].toString().toLowerCase();
-          final specialty = coach["specialty"].toString().toLowerCase();
+        coaches.where((coach_map) {
+          final name = coach_map["name"].toString().toLowerCase();
+          final specialty = coach_map["specialty"].toString().toLowerCase();
           final query = searchQuery.toLowerCase();
           return name.contains(query) || specialty.contains(query);
         }).toList();

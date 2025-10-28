@@ -38,15 +38,17 @@ class _VideoCardState extends State<VideoCard> {
     );
   }
 
-  void _initPlayer() {
-    _chewieController = ChewieController(
+  void _initPlayer() async {
+    _chewieController = await ChewieController(
       videoPlayerController: _videoPlayerController,
+
       autoPlay: true,
       looping: false,
+
       placeholder: Center(
-        child: Image.network(
+        child: Image.asset(
           widget.thumbnailUrl,
-          fit: BoxFit.fitWidth,
+          fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
         ),
@@ -86,6 +88,7 @@ class _VideoCardState extends State<VideoCard> {
           children: [
             Container(
               height: 250,
+              width: 500,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: Colors.black,
@@ -94,7 +97,11 @@ class _VideoCardState extends State<VideoCard> {
                 borderRadius: BorderRadius.circular(10),
                 child:
                     _showPlayer && _chewieController != null
-                        ? Chewie(controller: _chewieController!)
+                        ? SizedBox(
+                          height: 250,
+                          width: 500,
+                          child: Chewie(controller: _chewieController!),
+                        )
                         : _buildThumbnail(),
               ),
             ),

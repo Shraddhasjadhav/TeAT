@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:teatapp/view/Athelete/ChatBot.dart';
 import 'package:teatapp/view/Athelete/Sports_Page.dart';
 import 'package:teatapp/view/Athelete/result.dart';
@@ -14,12 +17,23 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
+  FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final List<Color> gradientColors = [
     const Color.fromRGBO(38, 1, 243, 1),
     const Color.fromRGBO(23, 1, 223, 1),
     const Color.fromRGBO(136, 2, 224, 1),
     const Color.fromRGBO(231, 3, 220, 0.702),
   ];
+  List<Map<String, dynamic>> playerData = [];
+  _getData() async {
+    QuerySnapshot<Map<String, dynamic>> data_player =
+        await _firebaseFirestore.collection("Player").get();
+    for (var ele in data_player.docs) {
+      if (_firebaseAuth.currentUser!.email == ele.data()["Email"])
+        playerData.add(ele.data());
+    }
+  }
 
   double speed = 0;
   int postureScore = 0;
@@ -35,7 +49,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-
+    _getData();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
@@ -75,6 +89,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    log("${playerData[0]["Name"]}");
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5FF),
       body: Stack(
@@ -125,7 +141,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                               Row(
                                 children: [
                                   Text(
-                                    "Hey Player!",
+                                    "Hey ${playerData[0]["Name"]}",
                                     style: GoogleFonts.quicksand(
                                       fontSize: 40,
                                       fontWeight: FontWeight.bold,
@@ -275,7 +291,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => const Result_page(),
+                                  builder: (context) => Result_page(),
                                 ),
                               );
                             },

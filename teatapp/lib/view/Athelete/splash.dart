@@ -33,7 +33,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
     _scaleAnimation = Tween<double>(
       begin: 0.6,
       end: 1.2,
-    ).chain(CurveTween(curve: Curves.easeInOutBack)).animate(_controller);
+    ).chain(CurveTween(curve: Curves.bounceIn)).animate(_controller);
 
     _fadeAnimation = Tween<double>(
       begin: 0.0,
@@ -133,7 +133,9 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
                           ),
                         ),
                         child: Center(
-                          child: Image.asset("assets/Images/Logo.jpg"),
+                          child: ClipOval(
+                            child: Image.asset("assets/Images/Logo.jpg"),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 25),

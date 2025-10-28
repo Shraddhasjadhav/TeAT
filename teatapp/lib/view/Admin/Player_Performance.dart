@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class PlayerPerformancePage extends StatefulWidget {
@@ -10,6 +11,11 @@ class PlayerPerformancePage extends StatefulWidget {
 class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
   String selectedSport = 'All Sports';
   String selectedLevel = 'All Levels';
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+
+  // --- State Variables ---
+  List<Map<String, dynamic>> players_data = [];
+  bool _isLoading = true; // To show a loading spinner
 
   final List<String> sports = [
     'All Sports',
@@ -29,57 +35,172 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
   final List<Map<String, dynamic>> players = [
     {
       'name': 'Michael Chen',
+
       'sport': 'Basketball',
+
       'level': 'Advanced',
+
       'score': 92,
+
       'improvement': '+8%',
+
       'improved': true,
     },
+
+    {
+      'name': 'James Wilson',
+
+      'sport': 'Tennis',
+
+      'level': 'Advanced',
+
+      'score': 85,
+
+      'improvement': '-2%',
+
+      'improved': false,
+    },
+
     {
       'name': 'Emily Davis',
+
       'sport': 'Soccer',
+
       'level': 'Intermediate',
+
       'score': 88,
+
       'improvement': '+5%',
+
+      'improved': true,
+    },
+
+    {
+      'name': 'James Wilson',
+
+      'sport': 'Tennis',
+
+      'level': 'Advanced',
+
+      'score': 85,
+
+      'improvement': '-2%',
+
+      'improved': false,
+    },
+
+    {
+      'name': 'Sarah Johnson',
+
+      'sport': 'Basketball',
+
+      'level': 'Advanced',
+
+      'score': 90,
+
+      'improvement': '+12%',
+
       'improved': true,
     },
     {
       'name': 'James Wilson',
+
       'sport': 'Tennis',
+
       'level': 'Advanced',
+
       'score': 85,
+
       'improvement': '-2%',
+
       'improved': false,
     },
-    {
-      'name': 'Sarah Johnson',
-      'sport': 'Basketball',
-      'level': 'Advanced',
-      'score': 90,
-      'improvement': '+12%',
-      'improved': true,
-    },
+
     {
       'name': 'Chris Martinez',
+
       'sport': 'Swimming',
+
       'level': 'Beginner',
+
       'score': 78,
+
       'improvement': '+6%',
+
+      'improved': true,
+    },
+
+    {
+      'name': 'Lisa Thompson',
+
+      'sport': 'Soccer',
+
+      'level': 'Intermediate',
+
+      'score': 82,
+
+      'improvement': '+4%',
+
       'improved': true,
     },
     {
-      'name': 'Lisa Thompson',
-      'sport': 'Soccer',
-      'level': 'Intermediate',
-      'score': 82,
-      'improvement': '+4%',
-      'improved': true,
+      'name': 'James Wilson',
+
+      'sport': 'Tennis',
+
+      'level': 'Advanced',
+
+      'score': 85,
+
+      'improvement': '-2%',
+
+      'improved': false,
     },
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _getPlayer();
+  }
+
+  // ✅ Fetch data and update state
+  _getPlayer() async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> coach =
+          await _firebaseFirestore.collection("Player").get();
+
+      // Clear list before adding (in case this is ever called again)
+      players_data.clear();
+
+      for (var ele in coach.docs) {
+        players_data.add(ele.data());
+      }
+    } catch (e) {
+      // Handle any errors (like no network)
+      print("Error fetching player1 data: $e");
+    } finally {
+      // ✅ Trigger a rebuild AND stop the loading spinner
+      //    even if an error occurred.
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // ✅ Apply filtering based on dropdown selections
+    // Apply filtering based on dropdown selections
+    final filteredPlayers_new =
+        players_data.where((p) {
+          final matchesSport =
+              selectedSport == 'All Sports' || p['Name'] == selectedSport;
+          final matchesLevel =
+              selectedLevel == 'All Levels' || p['Email'] == selectedLevel;
+          return matchesSport && matchesLevel;
+        }).toList();
     final filteredPlayers =
         players.where((p) {
           final matchesSport =
@@ -201,8 +322,13 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
 
               // ===== FILTERED PLAYER CARDS =====
               Expanded(
+                // ✅ Handle all 3 states: Loading, Empty, and Has Data
                 child:
-                    filteredPlayers.isEmpty
+                    _isLoading
+                        ? const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        )
+                        : filteredPlayers_new.isEmpty
                         ? const Center(
                           child: Text(
                             "No players found",
@@ -212,27 +338,24 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
                             ),
                           ),
                         )
-                        : SingleChildScrollView(
-                          child: Column(
-                            children:
-                                filteredPlayers
-                                    .map(
-                                      (p) => Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 16.0,
-                                        ),
-                                        child: PlayerCard(
-                                          name: p['name'],
-                                          sport: p['sport'],
-                                          level: p['level'],
-                                          score: p['score'],
-                                          improvement: p['improvement'],
-                                          improved: p['improved'],
-                                        ),
-                                      ),
-                                    )
-                                    .toList(),
-                          ),
+                        : ListView.builder(
+                          itemCount: filteredPlayers_new.length,
+                          itemBuilder: (context, index) {
+                            final player1 = filteredPlayers_new[index];
+                            final player2 = filteredPlayers[index];
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: PlayerCard(
+                                name: player1['Name'] ?? 'No Name',
+                                sport: player2['sport'] ?? 'Unknown',
+                                level: player2['level'] ?? 'Unknown',
+                                score: (player2['score'] ?? 0).toInt(),
+                                improvement: player2['improvement'] ?? '0%',
+                                improved: player1['improved'] ?? false,
+                              ),
+                            );
+                          },
                         ),
               ),
             ],
@@ -243,7 +366,7 @@ class _PlayerPerformancePageState extends State<PlayerPerformancePage> {
   }
 }
 
-// ===== PLAYER CARD WIDGET =====
+// ===== PLAYER CARD WIDGET (Unchanged) =====
 class PlayerCard extends StatelessWidget {
   final String name;
   final String sport;

@@ -93,6 +93,9 @@ class _CoachHomeState extends State<CoachHome> with TickerProviderStateMixin {
               AnimatedContainer(
                 duration: const Duration(seconds: 2),
                 decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    bottomRight: Radius.circular(150),
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -151,7 +154,7 @@ class _CoachHomeState extends State<CoachHome> with TickerProviderStateMixin {
           ),
           floatingActionButton: FloatingActionButton(
             heroTag: "coach_fab",
-            backgroundColor: Colors.black,
+            backgroundColor: Colors.white70,
             onPressed: () {},
             child: const Icon(
               Icons.sports,

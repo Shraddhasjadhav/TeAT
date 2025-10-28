@@ -1,159 +1,49 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path/path.dart';
+import 'package:teatapp/view/Athelete/chat.dart';
 
-class CoachDashboard extends StatelessWidget {
-  const CoachDashboard({super.key});
+class CoachDashboard extends StatefulWidget {
+  String name;
+  String specialty;
+  String experience;
+  String athletes;
+  String rating;
+  String price;
+  bool available;
+  String email;
+
+  CoachDashboard({
+    super.key,
+    required String this.name,
+    required String this.specialty,
+    required String this.experience,
+    required String this.athletes,
+    required String this.rating,
+    required String this.price,
+    required bool this.available,
+    required String this.email,
+  });
+
+  static List<Map<String, dynamic>> coach = [];
+  static String id = "";
+  FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
+  FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  _get() async {
+    QuerySnapshot<Map<String, dynamic>> data =
+        await _firebaseFirestore.collection("Coach").get();
+    for (var ele in data.docs) {
+      if (email == ele.data()["Email"]) {
+        coach.add(ele.data());
+        id = ele.id;
+      }
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xfff6f8fc),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          "Coach Dashboard",
-          style: GoogleFonts.poppins(
-            color: Colors.black,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            // Profile Section
-            _buildProfileCard(),
-            const SizedBox(height: 20),
-
-            // Progress Section
-            _buildProgressCard(),
-            const SizedBox(height: 20),
-
-            // Training Programs Section
-            _buildProgramsList(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 🧑‍🏫 Profile Card
-  Widget _buildProfileCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-        ],
-      ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const CircleAvatar(
-                radius: 35,
-                backgroundImage: NetworkImage(
-                  "https://i.pravatar.cc/150?img=12",
-                ),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Dr. Michael Torres",
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      "Performance & Recovery Specialist",
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.blueAccent,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        const Icon(Icons.star, color: Colors.amber, size: 16),
-                        const SizedBox(width: 3),
-                        Text("5.0", style: GoogleFonts.poppins(fontSize: 12)),
-                        const SizedBox(width: 10),
-                        const Icon(Icons.people, size: 16, color: Colors.grey),
-                        const SizedBox(width: 3),
-                        Text(
-                          "147 Athletes",
-                          style: GoogleFonts.poppins(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _infoItem(Icons.calendar_today, "12 years exp."),
-              _infoItem(Icons.location_on, "Los Angeles, CA"),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              "Certifications",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: const [
-              Chip(label: Text("CSCS")),
-              Chip(label: Text("NSCA-CPT")),
-              Chip(label: Text("Sports Nutrition")),
-              Chip(label: Text("PhD Kinesiology")),
-            ],
-          ),
-          const SizedBox(height: 15),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _actionButton(
-                Icons.message,
-                "Message",
-                const Color.fromARGB(255, 178, 242, 250),
-              ),
-              _actionButton(
-                Icons.call,
-                "Call",
-                const Color.fromARGB(255, 170, 182, 249),
-              ),
-              _actionButton(
-                Icons.videocam,
-                "Video",
-                const Color.fromARGB(255, 239, 174, 251),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  State<CoachDashboard> createState() => _CoachDashboardState();
 
   static Widget _infoItem(IconData icon, String text) {
     return Row(
@@ -178,71 +68,34 @@ class CoachDashboard extends StatelessWidget {
     );
   }
 
-  // 📊 Progress Section
-  Widget _buildProgressCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF4E3FFF), Color(0xFF6E8BFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Your Progress Under Coach",
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
+  static Widget _actionButton_message({
+    required IconData icon,
+    required String text,
+    required Color color,
+    required BuildContext context,
+    required String selectedUserId,
+    required String currentUserId,
+  }) {
+    return ElevatedButton.icon(
+      onPressed: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) {
+              return ChatPage(
+                selectedUserId: selectedUserId,
+                currentUserId: currentUserId,
+                data: coach[0],
+              );
+            },
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _progressBox(
-                "Speed",
-                "28.5 km/h",
-                "from 26.2 km/h",
-                "+8.8%",
-                true,
-              ),
-              _progressBox(
-                "Endurance",
-                "87/100",
-                "from 79/100",
-                "+10.1%",
-                true,
-              ),
-              _progressBox("Strength", "92/100", "from 85/100", "+8.2%", true),
-              _progressBox(
-                "Recovery Time",
-                "18 hrs",
-                "from 24 hrs",
-                "-25%",
-                false,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white12,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              "Training Duration\n3 months • 24 sessions completed",
-              style: GoogleFonts.poppins(color: Colors.white, fontSize: 12),
-            ),
-          ),
-        ],
+        );
+      },
+      icon: Icon(icon, size: 16),
+      label: Text(text, style: GoogleFonts.poppins(fontSize: 12)),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
     );
   }
@@ -303,42 +156,6 @@ class CoachDashboard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  // 🏋️ Training Programs
-  Widget _buildProgramsList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Active Training Programs",
-          style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 10),
-        Column(
-          children: [
-            _programCard(
-              "Speed & Agility Mastery",
-              "Advanced",
-              "Enhance explosive power and quick directional changes",
-              0.65,
-            ),
-            _programCard(
-              "Strength Foundation",
-              "Intermediate",
-              "Build core strength and muscle endurance",
-              0.42,
-            ),
-            _programCard(
-              "Recovery & Mobility",
-              "Beginner",
-              "Prevent injuries and optimize recovery time",
-              0.88,
-            ),
-          ],
-        ),
-      ],
     );
   }
 
@@ -422,6 +239,292 @@ class CoachDashboard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CoachDashboardState extends State<CoachDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    widget._get(); // 🔹 Fetch coach data before building UI
+  }
+
+  FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xfff6f8fc),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          "Coach Dashboard",
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // Profile Section
+            _buildProfileCard(
+              context,
+              name: widget.name,
+              experience: widget.experience,
+              expert: widget.specialty,
+            ),
+            const SizedBox(height: 20),
+
+            // Progress Section
+            _buildProgressCard(),
+            const SizedBox(height: 20),
+
+            // Training Programs Section
+            _buildProgramsList(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 🧑‍🏫 Profile Card
+  Widget _buildProfileCard(
+    BuildContext context, {
+    required name,
+
+    required String expert,
+    required String experience,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 35,
+                backgroundImage: AssetImage("assets/Images/Logo.jpg"),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      expert,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.blueAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(Icons.star, color: Colors.amber, size: 16),
+                        const SizedBox(width: 3),
+                        Text("5.0", style: GoogleFonts.poppins(fontSize: 12)),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.people, size: 16, color: Colors.grey),
+                        const SizedBox(width: 3),
+                        Text(
+                          "14 Athletes",
+                          style: GoogleFonts.poppins(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              CoachDashboard._infoItem(
+                Icons.calendar_today,
+                "${experience} years exp.",
+              ),
+              CoachDashboard._infoItem(Icons.location_on, "Los Angeles, CA"),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "Certifications",
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: const [
+              Chip(label: Text("CSCS")),
+              Chip(label: Text("NSCA-CPT")),
+              Chip(label: Text("Sports Nutrition")),
+              Chip(label: Text("PhD Kinesiology")),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              CoachDashboard._actionButton_message(
+                icon: Icons.message,
+                text: "Message",
+                color: Color.fromARGB(255, 178, 242, 250),
+                context: context,
+                selectedUserId: CoachDashboard.id ?? "",
+                currentUserId: _firebaseAuth.currentUser!.uid ?? "",
+              ),
+              CoachDashboard._actionButton(
+                Icons.call,
+                "Call",
+                const Color.fromARGB(255, 170, 182, 249),
+              ),
+              CoachDashboard._actionButton(
+                Icons.videocam,
+                "Video",
+                const Color.fromARGB(255, 239, 174, 251),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 📊 Progress Section
+  Widget _buildProgressCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF4E3FFF), Color(0xFF6E8BFF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Your Progress Under Coach",
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              CoachDashboard._progressBox(
+                "Speed",
+                "28.5 km/h",
+                "from 26.2 km/h",
+                "+8.8%",
+                true,
+              ),
+              CoachDashboard._progressBox(
+                "Endurance",
+                "87/100",
+                "from 79/100",
+                "+10.1%",
+                true,
+              ),
+              CoachDashboard._progressBox(
+                "Strength",
+                "92/100",
+                "from 85/100",
+                "+8.2%",
+                true,
+              ),
+              CoachDashboard._progressBox(
+                "Recovery Time",
+                "18 hrs",
+                "from 24 hrs",
+                "-25%",
+                false,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white12,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              "Training Duration\n3 months • 24 sessions completed",
+              style: GoogleFonts.poppins(color: Colors.white, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🏋️ Training Programs
+  Widget _buildProgramsList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Active Training Programs",
+          style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        Column(
+          children: [
+            CoachDashboard._programCard(
+              "Speed & Agility Mastery",
+              "Advanced",
+              "Enhance explosive power and quick directional changes",
+              0.65,
+            ),
+            CoachDashboard._programCard(
+              "Strength Foundation",
+              "Intermediate",
+              "Build core strength and muscle endurance",
+              0.42,
+            ),
+            CoachDashboard._programCard(
+              "Recovery & Mobility",
+              "Beginner",
+              "Prevent injuries and optimize recovery time",
+              0.88,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -29,10 +29,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   _getData() async {
     QuerySnapshot<Map<String, dynamic>> data_player =
         await _firebaseFirestore.collection("Player").get();
-    for (var ele in data_player.docs) {
-      if (_firebaseAuth.currentUser!.email == ele.data()["Email"])
-        playerData.add(ele.data());
-    }
+    setState(() {
+      for (var ele in data_player.docs) {
+        if (_firebaseAuth.currentUser!.email == ele.data()["Email"])
+          playerData.add(ele.data());
+      }
+    });
   }
 
   double speed = 0;
@@ -93,223 +95,234 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5FF),
-      body: Stack(
-        children: [
-          // 🌈 Animated Gradient Background
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 2000),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  gradientColors[currentGradientIndex],
-                  gradientColors[(currentGradientIndex + 1) %
-                      gradientColors.length],
-                ],
-              ),
-              borderRadius: const BorderRadius.only(
-                bottomRight: Radius.circular(150),
-              ),
-            ),
-          ),
+      body:
+          playerData.isEmpty
+              ? CircularProgressIndicator()
+              : Stack(
+                children: [
+                  // 🌈 Animated Gradient Background
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 2000),
+                    curve: Curves.easeInOut,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          gradientColors[currentGradientIndex],
+                          gradientColors[(currentGradientIndex + 1) %
+                              gradientColors.length],
+                        ],
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomRight: Radius.circular(150),
+                      ),
+                    ),
+                  ),
 
-          FadeTransition(
-            opacity: fadeIn,
-            child: ScaleTransition(
-              scale: scaleAnim,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + 20,
-                  left: 20,
-                  right: 20,
-                  bottom: 90,
-                ),
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 👋 Header
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
+                  FadeTransition(
+                    opacity: fadeIn,
+                    child: ScaleTransition(
+                      scale: scaleAnim,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: MediaQuery.of(context).padding.top + 20,
+                          left: 20,
+                          right: 20,
+                          bottom: 90,
+                        ),
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // 👋 Header
                               Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    "Hey ${playerData[0]["Name"]}",
-                                    style: GoogleFonts.quicksand(
-                                      fontSize: 40,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            "Hey ${playerData[0]["Name"]}",
+                                            style: GoogleFonts.quicksand(
+                                              fontSize: 40,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Icon(
+                                            Icons.waving_hand,
+                                            color: Colors.orangeAccent,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        "Ready to analyze your performance?",
+                                        style: GoogleFonts.quicksand(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white70,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 8),
-                                  const Icon(
-                                    Icons.waving_hand,
-                                    color: Colors.orangeAccent,
+                                  const CircleAvatar(
+                                    radius: 24,
+                                    backgroundColor: Colors.white24,
+                                    child: Icon(
+                                      Icons.emoji_events,
+                                      color: Colors.white,
+                                      size: 26,
+                                    ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                "Ready to analyze your performance?",
-                                style: GoogleFonts.quicksand(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white70,
+                              const SizedBox(height: 30),
+
+                              // 🎥 Upload Video Button
+                              Center(
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 700),
+                                  curve: Curves.easeOutBack,
+                                  height: 100,
+                                  width: 360,
+                                  child: FloatingActionButton.extended(
+                                    heroTag: "uploadFAB",
+                                    backgroundColor: Colors.white.withOpacity(
+                                      0.9,
+                                    ),
+                                    elevation: 10,
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) =>
+                                                  const PoseDetectorApp(),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.file_upload_outlined,
+                                      color: Colors.deepPurple,
+                                      size: 45,
+                                    ),
+                                    label: Text(
+                                      "Upload Video for Analysis",
+                                      style: GoogleFonts.quicksand(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.deepPurple,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
+                              const SizedBox(height: 30),
+
+                              Text(
+                                "Performance Summary",
+                                style: GoogleFonts.quicksand(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+
+                              // 📊 Performance Summary Cards
+                              AnimatedOpacity(
+                                opacity: speed > 0 ? 1 : 0,
+                                duration: const Duration(milliseconds: 800),
+                                child: Column(
+                                  children: [
+                                    buildSummaryCard(
+                                      icon: Icons.speed,
+                                      label: "Speed Analysis",
+                                      value: "${speed.toStringAsFixed(1)} km/h",
+                                      color: Colors.greenAccent,
+                                      percentageChange:
+                                          "${(speed / 20 * 100).toStringAsFixed(0)}%",
+                                    ),
+                                    const SizedBox(height: 10),
+                                    buildSummaryCard(
+                                      icon: Icons.show_chart,
+                                      label: "Posture Score",
+                                      value: "$postureScore/100",
+                                      color: Colors.blueAccent,
+                                      percentageChange: "$postureScore%",
+                                    ),
+                                    const SizedBox(height: 10),
+                                    buildSummaryCard(
+                                      icon: Icons.shield,
+                                      label: "Injury Risk",
+                                      value: "$injuryRisk%",
+                                      color: Colors.pinkAccent,
+                                      percentageChange: "$injuryRisk%",
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              const SizedBox(height: 30),
+                              Text(
+                                "Quick Actions",
+                                style: GoogleFonts.quicksand(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+
+                              // ⚡ Quick Actions
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  buildActionButton(
+                                    icon: Icons.play_circle_outline,
+                                    label: "Sport Tests",
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => const SportsPage(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  buildActionButton(
+                                    icon: Icons.calendar_month,
+                                    label: "View Results",
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) => Result_page(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 30),
                             ],
                           ),
-                          const CircleAvatar(
-                            radius: 24,
-                            backgroundColor: Colors.white24,
-                            child: Icon(
-                              Icons.emoji_events,
-                              color: Colors.white,
-                              size: 26,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-
-                      // 🎥 Upload Video Button
-                      Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 700),
-                          curve: Curves.easeOutBack,
-                          height: 100,
-                          width: 360,
-                          child: FloatingActionButton.extended(
-                            heroTag: "uploadFAB",
-                            backgroundColor: Colors.white.withOpacity(0.9),
-                            elevation: 10,
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const PoseDetectorApp(),
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.file_upload_outlined,
-                              color: Colors.deepPurple,
-                              size: 45,
-                            ),
-                            label: Text(
-                              "Upload Video for Analysis",
-                              style: GoogleFonts.quicksand(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepPurple,
-                              ),
-                            ),
-                          ),
                         ),
                       ),
-                      const SizedBox(height: 30),
-
-                      Text(
-                        "Performance Summary",
-                        style: GoogleFonts.quicksand(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // 📊 Performance Summary Cards
-                      AnimatedOpacity(
-                        opacity: speed > 0 ? 1 : 0,
-                        duration: const Duration(milliseconds: 800),
-                        child: Column(
-                          children: [
-                            buildSummaryCard(
-                              icon: Icons.speed,
-                              label: "Speed Analysis",
-                              value: "${speed.toStringAsFixed(1)} km/h",
-                              color: Colors.greenAccent,
-                              percentageChange:
-                                  "${(speed / 20 * 100).toStringAsFixed(0)}%",
-                            ),
-                            const SizedBox(height: 10),
-                            buildSummaryCard(
-                              icon: Icons.show_chart,
-                              label: "Posture Score",
-                              value: "$postureScore/100",
-                              color: Colors.blueAccent,
-                              percentageChange: "$postureScore%",
-                            ),
-                            const SizedBox(height: 10),
-                            buildSummaryCard(
-                              icon: Icons.shield,
-                              label: "Injury Risk",
-                              value: "$injuryRisk%",
-                              color: Colors.pinkAccent,
-                              percentageChange: "$injuryRisk%",
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 30),
-                      Text(
-                        "Quick Actions",
-                        style: GoogleFonts.quicksand(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // ⚡ Quick Actions
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          buildActionButton(
-                            icon: Icons.play_circle_outline,
-                            label: "Sport Tests",
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const SportsPage(),
-                                ),
-                              );
-                            },
-                          ),
-                          buildActionButton(
-                            icon: Icons.calendar_month,
-                            label: "View Results",
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => Result_page(),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ),
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton(
         heroTag: "bottomFAB",
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.white70,
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(

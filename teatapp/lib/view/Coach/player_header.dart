@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class PlayerHeader extends StatefulWidget {
-  final String playerData;
+  final Map<String, dynamic> playerData;
 
   PlayerHeader({required this.playerData, super.key});
 
@@ -32,13 +32,14 @@ class _PlayerHeaderState extends State<PlayerHeader> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Avatar
-            const CircleAvatar(
+            CircleAvatar(
               radius: 40,
               backgroundColor: Colors.white,
               child: CircleAvatar(
                 radius: 38,
                 backgroundImage: NetworkImage(
-                  'https://i.pravatar.cc/150?u=alexjohnson',
+                  player["ProfileImage"] ??
+                      'https://i.pravatar.cc/150?u=alexjohnson',
                 ),
               ),
             ),
@@ -47,7 +48,7 @@ class _PlayerHeaderState extends State<PlayerHeader> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  player ?? "Loading",
+                  player["Name"] ?? "Loading",
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

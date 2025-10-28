@@ -1,131 +1,201 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:animate_do/animate_do.dart';
 
+// Your ChatService class (no changes needed)
+class ChatService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // --- Mandatory Global Variable ---
+  final String _appId = 'flutterapp-fca85';
+  // --- End Mandatory Variable ---
+
+  /// Generates a consistent chat room ID for two users.
+  String getChatRoomId(String uid1, String uid2) {
+    if (uid1.compareTo(uid2) < 0) {
+      return '${uid1}_${uid2}';
+    } else {
+      return '${uid2}_${uid1}';
+    }
+  }
+
+  /// Fetches all users as a Stream (except the current user).
+  /// Use this in a StreamBuilder in your UI.
+  Stream<QuerySnapshot> getUsersStream(String currentUserId) {
+    final usersColPath = '/artifacts/$_appId/public/data/users';
+
+    // We fetch all and filter on the client, or use Firestore queries if more specific
+    return _firestore
+        .collection(usersColPath)
+        .where('uid', isNotEqualTo: currentUserId) // Filter out current user
+        .snapshots();
+  }
+
+  /// Sends a new message to the selected chat room.
+  Future<void> sendMessage(
+    String text,
+    String currentUserId,
+    String selectedUserId,
+  ) async {
+    if (text.trim().isEmpty) {
+      return;
+    }
+
+    // 1. Get the deterministic chat room ID
+    final chatRoomId = getChatRoomId(currentUserId, selectedUserId);
+
+    // 2. Define paths
+    final chatRoomDocRef = _firestore.doc(
+      '/artifacts/$_appId/public/data/chats/$chatRoomId',
+    );
+    final messagesColRef = _firestore.collection(
+      '/artifacts/$_appId/public/data/chats/$chatRoomId/messages',
+    );
+
+    // 3. Create the message data
+    final messageData = {
+      'text': text,
+      'senderId': currentUserId,
+      'timestamp': FieldValue.serverTimestamp(), // Use server's time
+    };
+
+    try {
+      // 4. Add the new message to the 'messages' subcollection
+      await messagesColRef.add(messageData);
+
+      // 5. Update the main chat room document with the last message
+      await chatRoomDocRef.set(
+        {
+          'users': [currentUserId, selectedUserId],
+          'lastMessage': text,
+          'lastMessageTimestamp': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      ); // 'merge: true' creates the doc if it doesn't exist
+    } catch (e) {
+      print("Error sending message: $e");
+    }
+  }
+
+  /// Subscribes to messages for a specific chat room.
+  /// Use this in a StreamBuilder in your UI.
+  Stream<QuerySnapshot> getMessagesStream(
+    String currentUserId,
+    String selectedUserId,
+  ) {
+    final chatRoomId = getChatRoomId(currentUserId, selectedUserId);
+    final messagesColPath =
+        '/artifacts/$_appId/public/data/chats/$chatRoomId/messages';
+
+    return _firestore
+        .collection(messagesColPath)
+        .orderBy('timestamp') // We can use orderBy here
+        .snapshots();
+  }
+}
+
+// --- CORRECTED WIDGET ---
 class FeedbackTab extends StatelessWidget {
-  const FeedbackTab({super.key});
+  final ChatService _chatService = ChatService();
+  final TextEditingController _messageController = TextEditingController();
+
+  Map<String, dynamic> data_map;
+  FeedbackTab({super.key, required this.data_map});
+
+  void _sendMessage() {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+
+    final selectedUserId = data_map["id"] ?? "";
+
+    if (currentUserId.isEmpty || selectedUserId.isEmpty) {
+      return;
+    }
+
+    _chatService.sendMessage(
+      _messageController.text,
+      currentUserId,
+      selectedUserId,
+    );
+    _messageController.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Latest Assessment Results
-          FadeInUp(
-            child: const Text(
-              "Latest Assessment Results",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ),
-          FadeInUp(
-            delay: const Duration(milliseconds: 200),
-            child: Container(
-              height: 200,
-              margin: const EdgeInsets.only(top: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceAround,
-                  barTouchData: BarTouchData(enabled: false),
-                  titlesData: FlTitlesData(
-                    topTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 28,
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        getTitlesWidget: (value, meta) {
-                          const style = TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          );
-                          switch (value.toInt()) {
-                            case 0:
-                              return const Text('Passing', style: style);
-                            case 1:
-                              return const Text('Dribbling', style: style);
-                            case 2:
-                              return const Text('Shooting', style: style);
-                            case 3:
-                              return const Text('Teamwork', style: style);
-                            default:
-                              return const Text('');
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                  gridData: FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  barGroups: [
-                    _makeGroupData(0, 88),
-                    _makeGroupData(1, 95),
-                    _makeGroupData(2, 80),
-                    _makeGroupData(3, 90),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
+    // Get IDs safely
+    log("${data_map["id"]}");
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+    final selectedUserId = data_map["id"] ?? "";
+    final selectedUserName =
+        data_map["Name"]?.toString() ?? "User"; // For AppBar
 
-          // Coach Notes
-          FadeInUp(
-            delay: const Duration(milliseconds: 400),
-            child: const Text(
-              "Coach Notes",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    return Scaffold(
+      appBar: AppBar(title: Text('Chat with $selectedUserName')),
+      body: Column(
+        children: [
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              // FIX 3: Use the safe IDs in the stream
+              stream: _chatService.getMessagesStream(
+                currentUserId,
+                selectedUserId,
+              ),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+                if (!snapshot.hasData) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                final messages = snapshot.data!.docs;
+
+                return ListView.builder(
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final msg = messages[index].data() as Map<String, dynamic>;
+
+                    // FIX 4: Correct logic for 'isMe'
+                    final isMe = msg['senderId'] == currentUserId;
+
+                    // This is a very basic message bubble
+                    return Align(
+                      alignment:
+                          isMe ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        margin: EdgeInsets.all(8),
+                        padding: EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isMe ? Colors.blue : Colors.grey[300],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          msg['text'] ?? '', // Add fallback for text
+                          style: TextStyle(
+                            color: isMe ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ),
-          FadeInUp(
-            delay: const Duration(milliseconds: 500),
-            child: Card(
-              margin: const EdgeInsets.only(top: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  children: [
-                    const TextField(
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                        hintText:
-                            "Add your notes about this player's performance...",
-                        border: InputBorder.none,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6A3DE8),
-                          foregroundColor: Colors.white,
-                        ),
-                        child: const Text("Save Notes"),
-                      ),
-                    ),
-                  ],
+          // Message Input Row
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _messageController,
+                    decoration: InputDecoration(hintText: 'Enter message...'),
+                  ),
                 ),
-              ),
+                IconButton(icon: Icon(Icons.send), onPressed: _sendMessage),
+              ],
             ),
           ),
         ],
@@ -133,6 +203,7 @@ class FeedbackTab extends StatelessWidget {
     );
   }
 
+  // This method is unused by your chat UI, but is valid Dart code.
   BarChartGroupData _makeGroupData(int x, double y) {
     return BarChartGroupData(
       x: x,

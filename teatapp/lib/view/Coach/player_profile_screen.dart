@@ -52,7 +52,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                       padding: const EdgeInsets.only(
                         top: 60.0,
                       ), // Adjust for status bar
-                      child: PlayerHeader(playerData: player["Name"]),
+                      child: PlayerHeader(playerData: player),
                     ),
                   ),
                 ),
@@ -106,10 +106,10 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
           },
           body: TabBarView(
             children: [
-              const OverviewTab(),
-              const StatsTab(),
+              OverviewTab(),
+              StatsTab(),
               VideosTab(email: player["Email"]),
-              const FeedbackTab(),
+              FeedbackTab(data_map: player),
             ],
           ),
         ),

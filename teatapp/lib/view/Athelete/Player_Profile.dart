@@ -1,8 +1,11 @@
 import 'dart:developer';
+import 'dart:io'; // NEW: Required for File operations
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart'; // NEW: Image picker package
+import 'package:firebase_storage/firebase_storage.dart'; // NEW: Firebase Storage package
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Athelete/Setting_Page.dart';
@@ -28,8 +31,10 @@ class _PlayerProfileState extends State<PlayerProfile>
   String phone = '';
   String dob = '';
   String gender = '';
+  String profileImageUrl = ''; // NEW: To store profile image URL
 
   bool isLoading = true;
+  bool isUploading = false; // NEW: To track image upload status
 
   // Text controllers
   final TextEditingController nameController = TextEditingController();
@@ -62,7 +67,7 @@ class _PlayerProfileState extends State<PlayerProfile>
     _loadPlayerData();
   }
 
-  // ✅ Load player data from Firestore
+  // MODIFIED: Load player data from Firestore
   Future<void> _loadPlayerData() async {
     setState(() => isLoading = true);
     try {
@@ -82,6 +87,8 @@ class _PlayerProfileState extends State<PlayerProfile>
             phone = doc.data()?["Mobile"] ?? "";
             dob = doc.data()?["DateOfBirth"] ?? "";
             gender = doc.data()?["Gender"] ?? "";
+            // NEW: Load the profile image URL
+            profileImageUrl = doc.data()?["ProfileImageURL"] ?? "";
           });
         } else {
           log("⚠️ No Player document found for this user");
@@ -91,6 +98,68 @@ class _PlayerProfileState extends State<PlayerProfile>
       log("⚠️ Error loading player data: $e");
     } finally {
       setState(() => isLoading = false);
+    }
+  }
+
+  // NEW: Function to pick and upload image
+  Future<void> _pickAndUploadImage() async {
+    final ImagePicker picker = ImagePicker();
+    // Pick an image from the gallery
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image == null) {
+      log("No image selected");
+      return;
+    }
+
+    setState(() => isUploading = true);
+
+    try {
+      User? user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        log("No user logged in");
+        setState(() => isUploading = false);
+        return;
+      }
+
+      // Create a reference to the Firebase Storage path
+      String filePath = 'profile_pictures/${user.uid}';
+      Reference storageRef = FirebaseStorage.instance
+          .ref("images/")
+          .child(filePath);
+
+      // Upload the file
+      File file = File(image.path);
+      UploadTask uploadTask = storageRef.putFile(file);
+
+      // Await the upload
+      TaskSnapshot snapshot = await uploadTask;
+
+      // Get the download URL
+      String downloadUrl = await snapshot.ref.getDownloadURL();
+
+      // Update Firestore with the new URL
+      await FirebaseFirestore.instance
+          .collection("Player")
+          .doc(user.uid)
+          .update({"ProfileImageURL": downloadUrl});
+
+      // Update local state
+      setState(() {
+        profileImageUrl = downloadUrl;
+      });
+
+      log("✅ Profile image uploaded and URL saved.");
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Profile picture updated!")));
+    } catch (e) {
+      log("⚠️ Error uploading image: $e");
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error uploading image: $e")));
+    } finally {
+      setState(() => isUploading = false);
     }
   }
 
@@ -130,7 +199,7 @@ class _PlayerProfileState extends State<PlayerProfile>
                 opacity: _fadeAnimation,
                 child: SlideTransition(
                   position: _slideAnimation,
-                  child: _buildProfilePictureCard(),
+                  child: _buildProfilePictureCard(), // MODIFIED
                 ),
               ),
               const SizedBox(height: 24),
@@ -203,7 +272,6 @@ class _PlayerProfileState extends State<PlayerProfile>
           },
         ),
       ],
-
       flexibleSpace: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -276,6 +344,7 @@ class _PlayerProfileState extends State<PlayerProfile>
   }
 
   // ─────────────── PROFILE PICTURE CARD ───────────────
+  // MODIFIED: This card is now tappable and displays the image
   Widget _buildProfilePictureCard() {
     return Card(
       elevation: 4,
@@ -285,10 +354,54 @@ class _PlayerProfileState extends State<PlayerProfile>
         padding: const EdgeInsets.all(20.0),
         child: Row(
           children: [
-            const CircleAvatar(
-              radius: 35,
-              backgroundColor: Color(0xFFE8E0FF),
-              child: Icon(Icons.person, size: 40, color: Color(0xFF6A11CB)),
+            GestureDetector(
+              onTap: _pickAndUploadImage, // NEW: Triggers image picker
+              child: Stack(
+                alignment: Alignment.bottomRight,
+                children: [
+                  CircleAvatar(
+                    radius: 35,
+                    backgroundColor: const Color(0xFFE8E0FF),
+
+                    backgroundImage:
+                        profileImageUrl.isNotEmpty
+                            ? NetworkImage(profileImageUrl)
+                            : null,
+                    // NEW: Show loader or icon
+                    child:
+                        isUploading
+                            ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                            : (profileImageUrl.isEmpty
+                                ? const Icon(
+                                  Icons.person,
+                                  size: 40,
+                                  color: Color(0xFF6A11CB),
+                                )
+                                : null),
+                  ),
+                  // NEW: Small edit icon overlay
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.3),
+                          blurRadius: 3,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.edit,
+                      size: 16,
+                      color: Color(0xFF6A11CB),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 20),
             const Expanded(
@@ -301,7 +414,7 @@ class _PlayerProfileState extends State<PlayerProfile>
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Update your profile photo',
+                    'Tap the photo to update', // MODIFIED: Text
                     style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
@@ -405,6 +518,7 @@ class _PlayerProfileState extends State<PlayerProfile>
           ),
           child: SingleChildScrollView(
             child: Column(
+              mainAxisSize: MainAxisSize.min, // NEW: Good practice
               children: [
                 const Text(
                   "Edit Profile Information",

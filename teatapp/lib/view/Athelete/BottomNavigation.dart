@@ -8,6 +8,22 @@ import 'package:teatapp/view/Athelete/result.dart';
 import 'package:flutter/material.dart';
 import 'package:teatapp/view/Coach/Setting_coach.dart';
 
+// ListView.builder(
+//                 itemCount: coach.length,
+//                 itemBuilder: (context, index) {
+//                   return _buildCoachCard(
+//                     context,
+//                     name: coach[index - 1]["Name"],
+//                     specialty: coach[index - 1]["expert"],
+//                     experience: coach[index - 1]["Experience"],
+//                     athletes: coaches[index - 1]["athletes"],
+//                     rating: coaches[index - 1]["rating"],
+//                     price: coaches[index - 1]["price"],
+//                     available: coaches[index - 1]["available"],
+//                   );
+//                 },
+//               ),
+
 class NavigationBarExample extends StatefulWidget {
   const NavigationBarExample({super.key});
 

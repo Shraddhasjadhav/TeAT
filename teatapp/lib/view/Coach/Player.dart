@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -29,6 +31,7 @@ class _PlayerState extends State<Player> {
   void initState() {
     super.initState();
     setState(() {
+      _getData();
       _selectiveIndex = _sportOptions[0];
     });
 
@@ -44,16 +47,19 @@ class _PlayerState extends State<Player> {
   _getData() async {
     QuerySnapshot<Map<String, dynamic>> playerData =
         await _firebaseFirestore.collection("Player").get();
-
+    int index = 0;
     setState(() {
       for (var ele in playerData.docs) {
         player.add(ele.data());
+        player[index]["id"] = ele.id;
+        index++;
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    log("${player[0]["id"]}");
     return Scaffold(
       body: Stack(
         children: [
@@ -264,7 +270,7 @@ class _PlayerState extends State<Player> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Basketball • Point Guard',
+                    player[index]["Sport"] ?? "Not Provided",
                     style: TextStyle(color: Colors.grey.shade600),
                   ),
                   const Spacer(),

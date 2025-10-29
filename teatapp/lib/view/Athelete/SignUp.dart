@@ -1,5 +1,8 @@
 import 'dart:developer';
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:teatapp/Model/Player_model.dart';
 import 'package:teatapp/sqf_lite/Player_data.dart';
@@ -27,6 +30,9 @@ class _SignupscreenState extends State<SignupScreen>
   TextEditingController sex = TextEditingController();
   TextEditingController mobile = TextEditingController();
 
+  final ImagePicker _imagePicker = ImagePicker();
+
+  XFile? selectedImgFile;
   List<Player_model> playerList = [];
 
   final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
@@ -132,11 +138,11 @@ class _SignupscreenState extends State<SignupScreen>
                     ),
                   ),
                   const SizedBox(height: 40),
-
+                  _animatedField(_buildProfile(), 1),
                   // 📝 All TextFields with Animated Opacity
                   _animatedField(
                     _buildTextField("Name", name, Icons.person, "Full Name"),
-                    0,
+                    1,
                   ),
                   _animatedField(
                     _buildDateTextField(
@@ -145,11 +151,11 @@ class _SignupscreenState extends State<SignupScreen>
                       Icons.calendar_month,
                       "DOB",
                     ),
-                    1,
+                    2,
                   ),
                   _animatedField(
                     _buildTextField("Gender", sex, Icons.people, "Sex"),
-                    2,
+                    3,
                   ),
                   _animatedField(
                     _buildTextField(
@@ -158,7 +164,7 @@ class _SignupscreenState extends State<SignupScreen>
                       Icons.phone,
                       "Mobile No",
                     ),
-                    3,
+                    4,
                   ),
                   _animatedField(
                     _buildTextField(
@@ -167,9 +173,9 @@ class _SignupscreenState extends State<SignupScreen>
                       Icons.email,
                       "Email Address",
                     ),
-                    4,
+                    5,
                   ),
-                  _animatedField(_buildPasswordField(), 5),
+                  _animatedField(_buildPasswordField(), 6),
 
                   const SizedBox(height: 30),
 
@@ -230,6 +236,22 @@ class _SignupscreenState extends State<SignupScreen>
 
                                 // Get the unique ID of the newly created user
                                 String? uid = userCredential.user?.uid;
+                                String filePath =
+                                    'profile_pictures/${user.text}';
+                                Reference storageRef = FirebaseStorage.instance
+                                    .ref("images/")
+                                    .child(filePath);
+
+                                // Upload the file
+                                File file = File(selectedImgFile!.path);
+                                UploadTask uploadTask = storageRef.putFile(
+                                  file,
+                                );
+                                TaskSnapshot snapshot = await uploadTask;
+
+                                // Get the download URL
+                                String downloadUrl =
+                                    await snapshot.ref.getDownloadURL();
 
                                 if (uid != null) {
                                   // 2. Populate data map INSIDE the callback
@@ -240,7 +262,7 @@ class _SignupscreenState extends State<SignupScreen>
                                     "Mobile Number": mobile.text.trim(),
                                     "Email": user.text.trim(),
                                     "status": "active",
-
+                                    "ProfileImageURL": downloadUrl,
                                     // 1. DO NOT store the password
                                   };
 
@@ -306,7 +328,7 @@ class _SignupscreenState extends State<SignupScreen>
                         ),
                       ),
                     ),
-                    6,
+                    7,
                   ),
 
                   const SizedBox(height: 10),
@@ -359,6 +381,48 @@ class _SignupscreenState extends State<SignupScreen>
           end: Offset.zero,
         ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut)),
         child: child,
+      ),
+    );
+  }
+
+  Future<void> _pickAvatarImage() async {
+    try {
+      final pickedFile = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          selectedImgFile = pickedFile;
+        });
+        log("Selected image path: ${pickedFile.path}");
+      } else {
+        log("No image selected");
+      }
+    } catch (e) {
+      log("Error picking image: $e");
+    }
+  }
+
+  Widget _buildProfile() {
+    return GestureDetector(
+      onTap: _pickAvatarImage,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(50),
+        child:
+            selectedImgFile == null
+                ? Image.network(
+                  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+                  height: 150,
+                  width: 150,
+                  fit: BoxFit.cover,
+                )
+                : Image.file(
+                  File(selectedImgFile!.path),
+                  height: 150,
+                  width: 150,
+                  fit: BoxFit.cover,
+                ),
       ),
     );
   }

@@ -148,7 +148,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                       Row(
                                         children: [
                                           Text(
-                                            "Hey ${playerData[0]["Name"]}",
+                                            "Hey ${playerData[0]["Name"]}" ??
+                                                "Loading....",
                                             style: GoogleFonts.quicksand(
                                               fontSize: 40,
                                               fontWeight: FontWeight.bold,

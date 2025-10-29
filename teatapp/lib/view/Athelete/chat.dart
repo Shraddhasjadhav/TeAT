@@ -1,5 +1,10 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:teatapp/view/Additional/video_call_screen.dart';
 
 class ChatService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -115,12 +120,52 @@ class ChatPage extends StatelessWidget {
     _messageController.clear();
   }
 
+  String getChatRoomId(String uid1, String uid2) {
+    if (uid1.compareTo(uid2) < 0) {
+      return '${uid1}_${uid2}';
+    } else {
+      return '${uid2}_${uid1}';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Chat with ${data["Name"]}')),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 60),
+            child: Row(
+              children: [
+                Center(
+                  child: Text(
+                    'Chat with ${data["Name"]}',
+                    style: GoogleFonts.quicksand(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Spacer(),
+                ElevatedButton(
+                  onPressed: () {
+                    log("video call");
+                    VideoCallScreen(
+                      chatRoomId: getChatRoomId(
+                        FirebaseAuth.instance.currentUser!.uid,
+                        selectedUserId,
+                      ),
+                      currentUserId: FirebaseAuth.instance.currentUser!.uid,
+                      selectedUserId: selectedUserId,
+                      currentUserName:
+                          FirebaseAuth.instance.currentUser!.displayName!,
+                    );
+                  },
+                  child: Icon(Icons.videocam, size: 25, color: Colors.blue),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: _chatService.getMessagesStream(

@@ -1,9 +1,7 @@
 import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:teatapp/view/Coach/player_profile_screen.dart';
 
@@ -17,25 +15,23 @@ class Player extends StatefulWidget {
 class _PlayerState extends State<Player> {
   final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   List<Map<String, dynamic>> player = [];
-  final List<String?> _sportOptions = [
+
+  final List<String> _sportOptions = [
     "All",
     "BasketBall",
     "Soccer",
     "Tennis",
-    "Swimmimg",
+    "Swimming",
   ];
-  String? _selectiveIndex;
+
+  String _selectedSport = "All";
   final TextEditingController _controller = TextEditingController();
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    setState(() {
-      _getData();
-      _selectiveIndex = _sportOptions[0];
-    });
-
-    _getData(); // Set an initial value
+    _getData();
   }
 
   @override
@@ -44,25 +40,54 @@ class _PlayerState extends State<Player> {
     super.dispose();
   }
 
-  _getData() async {
-    QuerySnapshot<Map<String, dynamic>> playerData =
-        await _firebaseFirestore.collection("Player").get();
-    int index = 0;
-    setState(() {
-      for (var ele in playerData.docs) {
-        player.add(ele.data());
-        player[index]["id"] = ele.id;
-        index++;
-      }
-    });
+  Future<void> _getData() async {
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot =
+          await _firebaseFirestore.collection("Player").get();
+
+      setState(() {
+        player =
+            snapshot.docs.map((doc) {
+              final data = doc.data();
+              data["id"] = doc.id;
+              return data;
+            }).toList();
+        _isLoading = false;
+      });
+      if (player.isNotEmpty) log("First player ID: ${player[0]["id"]}");
+    } catch (e) {
+      log("Error fetching player data: $e");
+    }
+  }
+
+  // --- Search + Filter Logic ---
+  List<Map<String, dynamic>> get filteredPlayers {
+    var list = player;
+
+    if (_selectedSport != "All") {
+      list = list.where((p) => p["Sport"] == _selectedSport).toList();
+    }
+
+    if (_controller.text.isNotEmpty) {
+      list =
+          list
+              .where(
+                (p) => p["Name"].toString().toLowerCase().contains(
+                  _controller.text.toLowerCase(),
+                ),
+              )
+              .toList();
+    }
+
+    return list;
   }
 
   @override
   Widget build(BuildContext context) {
-    log("${player[0]["id"]}");
     return Scaffold(
       body: Stack(
         children: [
+          // --- Gradient Header Background ---
           Container(
             height: 300,
             decoration: const BoxDecoration(
@@ -71,20 +96,24 @@ class _PlayerState extends State<Player> {
                   Color.fromRGBO(38, 1, 243, 1),
                   Color.fromRGBO(23, 1, 223, 1),
                   Color.fromRGBO(136, 2, 224, 1),
-                  Color.fromRGBO(231, 3, 220, 0.702),
+                  Color.fromRGBO(231, 3, 220, 0.7),
                 ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
           ),
+
           Padding(
-            padding: const EdgeInsets.only(top: 60.0, left: 20, right: 20),
+            padding: const EdgeInsets.only(top: 60, left: 20, right: 20),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // --- Header ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SizedBox(width: 40),
+                    const SizedBox(width: 40),
                     Text(
                       "Player Management",
                       style: GoogleFonts.quicksand(
@@ -100,18 +129,16 @@ class _PlayerState extends State<Player> {
                         shape: BoxShape.circle,
                         color: Colors.white.withOpacity(0.2),
                       ),
-                      child: const Icon(
-                        Icons.add,
-                        size: 20,
-                        color: Colors.white,
-                      ),
+                      child: const Icon(Icons.add, color: Colors.white),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
+
                 // --- Search Bar ---
                 TextField(
                   controller: _controller,
+                  onChanged: (value) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: "Search Player",
                     filled: true,
@@ -124,38 +151,47 @@ class _PlayerState extends State<Player> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                // --- Filter Dropdowns ---
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildFilterDropdown(),
-                    // Duplicated for example
-                  ],
-                ),
+
+                // --- Filter Dropdown ---
+                Row(children: [_buildFilterDropdown()]),
                 const SizedBox(height: 20),
-                // --- Animated Player List ---
+
+                // --- Player List Section ---
                 Expanded(
-                  child: AnimationLimiter(
-                    // 2. Wrap ListView with AnimationLimiter
-                    child: ListView.builder(
-                      itemCount: player.length,
-                      itemBuilder: (context, index) {
-                        // 3. Wrap each item with animation widgets
-                        return AnimationConfiguration.staggeredList(
-                          position: index,
-                          duration: const Duration(milliseconds: 375),
-                          child: SlideAnimation(
-                            verticalOffset: 50.0,
-                            child: FadeInAnimation(
-                              child: _buildPlayerCard(
-                                index,
-                              ), // Your card widget
+                  child:
+                      _isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : filteredPlayers.isEmpty
+                          ? const Center(
+                            child: Text(
+                              "No players found",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          )
+                          : RefreshIndicator(
+                            onRefresh: _getData,
+                            child: AnimationLimiter(
+                              child: ListView.builder(
+                                physics: const BouncingScrollPhysics(
+                                  parent: AlwaysScrollableScrollPhysics(),
+                                ),
+                                itemCount: filteredPlayers.length,
+                                itemBuilder: (context, index) {
+                                  final data = filteredPlayers[index];
+                                  return AnimationConfiguration.staggeredList(
+                                    position: index,
+                                    duration: const Duration(milliseconds: 375),
+                                    child: SlideAnimation(
+                                      verticalOffset: 50.0,
+                                      child: FadeInAnimation(
+                                        child: _buildPlayerCard(data),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -165,43 +201,40 @@ class _PlayerState extends State<Player> {
     );
   }
 
-  // Helper widget for the filter dropdowns to reduce code duplication
+  // --- Dropdown Filter Widget ---
   Widget _buildFilterDropdown() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
       child: DropdownButton<String>(
-        value: _selectiveIndex,
+        value: _selectedSport,
         underline: const SizedBox(),
         items:
-            _sportOptions.map<DropdownMenuItem<String>>((String? value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value!),
-              );
+            _sportOptions.map((value) {
+              return DropdownMenuItem<String>(value: value, child: Text(value));
             }).toList(),
-        onChanged: (String? newValue) {
+        onChanged: (newValue) {
           setState(() {
-            _selectiveIndex = newValue!;
+            _selectedSport = newValue!;
           });
         },
       ),
     );
   }
 
-  // Extracted your player card into its own method for clarity
-  Widget _buildPlayerCard(int index) {
+  // --- Player Card Widget ---
+  Widget _buildPlayerCard(Map<String, dynamic> data) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 5),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Container(
         height: 250,
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(15.0),
+          borderRadius: BorderRadius.circular(15),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.2),
@@ -214,40 +247,47 @@ class _PlayerState extends State<Player> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Left Side: Avatar
-            Container(
-              width: 70,
-              height: 70,
-              decoration: BoxDecoration(
-                color: Colors.deepPurple.shade400,
-                borderRadius: BorderRadius.circular(15.0),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.person_outline,
-                  color: Colors.white,
-                  size: 40,
-                ),
-              ),
+            // --- Player Image ---
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child:
+                  data["ProfileImageURL"] != null
+                      ? Image.network(
+                        data["ProfileImageURL"],
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                        errorBuilder:
+                            (context, error, stackTrace) => const Icon(
+                              Icons.person_outline,
+                              color: Colors.purple,
+                              size: 100,
+                            ),
+                      )
+                      : const Icon(
+                        Icons.person_outline,
+                        color: Colors.purple,
+                        size: 40,
+                      ),
             ),
             const SizedBox(width: 15),
-            // Right Side: Details Column
+
+            // --- Player Info ---
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ... (Rest of your player card content)
+                  // Name + Status
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        player[index]["Name"] ?? "Loading",
-                        style: TextStyle(
+                        data["Name"] ?? "Unknown",
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -258,7 +298,7 @@ class _PlayerState extends State<Player> {
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
-                          'Active',
+                          data["status"] ?? 'Loading...',
                           style: TextStyle(
                             color: Colors.green.shade800,
                             fontWeight: FontWeight.bold,
@@ -270,7 +310,7 @@ class _PlayerState extends State<Player> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    player[index]["Sport"] ?? "Not Provided",
+                    data["Sport"] ?? "Not Provided",
                     style: TextStyle(color: Colors.grey.shade600),
                   ),
                   const Spacer(),
@@ -279,11 +319,13 @@ class _PlayerState extends State<Player> {
                     style: TextStyle(fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 5),
+
+                  // --- Progress Bar ---
                   LinearProgressIndicator(
                     value: 0.88,
                     backgroundColor: Colors.grey.shade300,
                     valueColor: const AlwaysStoppedAnimation<Color>(
-                      Colors.black,
+                      Colors.indigo,
                     ),
                     minHeight: 8,
                     borderRadius: BorderRadius.circular(5),
@@ -294,6 +336,8 @@ class _PlayerState extends State<Player> {
                     child: Text("88%"),
                   ),
                   const Spacer(),
+
+                  // --- Buttons ---
                   Row(
                     children: [
                       ElevatedButton(
@@ -301,9 +345,8 @@ class _PlayerState extends State<Player> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder:
-                                  (context) => PlayerProfileScreen(
-                                    playerData: player[index],
-                                  ),
+                                  (context) =>
+                                      PlayerProfileScreen(playerData: data),
                             ),
                           );
                         },
@@ -314,7 +357,7 @@ class _PlayerState extends State<Player> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        child: Text('View Profile'),
+                        child: const Text('View Profile'),
                       ),
                       const Spacer(),
                       Icon(Icons.crop_square, color: Colors.grey.shade600),
@@ -327,383 +370,7 @@ class _PlayerState extends State<Player> {
             ),
           ],
         ),
-        // ... (The rest of your container's child Row)
       ),
     );
   }
 }
-
-// import 'package:ffi/ffi.dart';
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:google_fonts/google_fonts.dart';
-
-// class Player extends StatefulWidget {
-//   const Player({super.key});
-
-//   @override
-//   State<Player> createState() => _PlayerState();
-// }
-
-// class _PlayerState extends State<Player> {
-//   final List<String?> _sportOptions = [
-//     "All",
-//     "BasketBall",
-//     "Soccer",
-//     "Tennis",
-//     "Swimmimg",
-//   ];
-//   String? _selectiveIndex;
-
-//   TextEditingController _controller = TextEditingController();
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Stack(
-//         children: [
-//           Container(
-//             height: 300,
-//             width: 500,
-//             decoration: BoxDecoration(
-//               gradient: LinearGradient(
-//                 colors: [
-//                   Color.fromRGBO(38, 1, 243, 1),
-//                   Color.fromRGBO(23, 1, 223, 1),
-//                   Color.fromRGBO(136, 2, 224, 1),
-//                   Color.fromRGBO(231, 3, 220, 0.702),
-//                 ],
-//               ),
-//             ),
-//           ),
-//           Container(
-//             height: double.infinity,
-//             width: double.infinity,
-
-//             child: Padding(
-//               padding: const EdgeInsets.only(top: 80.0, left: 20, right: 10),
-//               child: Column(
-//                 children: [
-//                   Row(
-//                     mainAxisAlignment: MainAxisAlignment.start,
-//                     crossAxisAlignment: CrossAxisAlignment.start,
-//                     children: [
-//                       Container(
-//                         height: 40,
-//                         width: 40,
-//                         decoration: BoxDecoration(
-//                           shape: BoxShape.circle,
-//                           color: Colors.grey,
-//                         ),
-//                         child: Icon(Icons.arrow_back, size: 20),
-//                       ),
-//                       SizedBox(width: 20),
-//                       Text(
-//                         "Player Manegement",
-//                         style: GoogleFonts.quicksand(
-//                           color: Colors.white,
-//                           fontSize: 30,
-//                           fontWeight: FontWeight.bold,
-//                         ),
-//                       ),
-//                       SizedBox(width: 20),
-//                       Container(
-//                         height: 40,
-//                         width: 40,
-//                         decoration: BoxDecoration(
-//                           shape: BoxShape.circle,
-//                           color: Colors.grey,
-//                         ),
-//                         child: Icon(Icons.add, size: 20, color: Colors.white),
-//                       ),
-//                     ],
-//                   ),
-//                   SizedBox(height: 20),
-//                   Container(
-//                     decoration: BoxDecoration(
-//                       color: Colors.white,
-//                       borderRadius: BorderRadius.circular(20),
-//                     ),
-//                     child: TextField(
-//                       controller: _controller,
-
-//                       decoration: InputDecoration(
-//                         border: OutlineInputBorder(
-//                           borderRadius: BorderRadius.circular(20),
-//                         ),
-//                         label: Text("Search Player"),
-//                         prefixIcon: Icon(Icons.search),
-//                       ),
-//                     ),
-//                   ),
-//                   SizedBox(height: 10),
-//                   Row(
-//                     children: [
-//                       Container(
-//                         height: 45,
-//                         padding: const EdgeInsets.symmetric(
-//                           horizontal: 15,
-//                           vertical: 1,
-//                         ),
-
-//                         decoration: BoxDecoration(
-//                           color: Colors.white,
-//                           borderRadius: BorderRadius.circular(20),
-//                         ),
-
-//                         child: DropdownButton<String>(
-//                           value: _selectiveIndex,
-//                           underline: const SizedBox(),
-//                           items:
-//                               _sportOptions.map<DropdownMenuItem<String>>((
-//                                 String? value,
-//                               ) {
-//                                 return DropdownMenuItem<String>(
-//                                   value: value,
-//                                   child: Text(value!),
-//                                 );
-//                               }).toList(),
-//                           onChanged: (String? newValue) {
-//                             setState(() {
-//                               _selectiveIndex = newValue!;
-//                             });
-//                           },
-//                         ),
-//                       ),
-//                       SizedBox(width: 40),
-//                       Container(
-//                         height: 45,
-//                         padding: const EdgeInsets.symmetric(
-//                           horizontal: 15,
-//                           vertical: 1,
-//                         ),
-
-//                         decoration: BoxDecoration(
-//                           color: Colors.white,
-//                           borderRadius: BorderRadius.circular(20),
-//                         ),
-
-//                         child: DropdownButton<String>(
-//                           value: _selectiveIndex,
-//                           underline: const SizedBox(),
-//                           items:
-//                               _sportOptions.map<DropdownMenuItem<String>>((
-//                                 String? value,
-//                               ) {
-//                                 return DropdownMenuItem<String>(
-//                                   value: value,
-//                                   child: Text(value!),
-//                                 );
-//                               }).toList(),
-//                           onChanged: (String? newValue) {
-//                             setState(() {
-//                               _selectiveIndex = newValue!;
-//                             });
-//                           },
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                   SizedBox(height: 40),
-//                   Container(
-//                     height: 600,
-//                     width: 500,
-//                     decoration: BoxDecoration(
-//                       borderRadius: BorderRadius.circular(20),
-//                     ),
-//                     child: ListView.builder(
-//                       itemCount: 2,
-//                       itemBuilder: (context, index) {
-//                         return Padding(
-//                           padding: const EdgeInsets.only(top: 10, bottom: 5),
-//                           child: Container(
-//                             height: 250,
-//                             width: 500,
-//                             // Or Card for elevation and default rounding
-//                             padding: const EdgeInsets.all(16.0),
-//                             decoration: BoxDecoration(
-//                               color: Colors.white,
-//                               borderRadius: BorderRadius.circular(15.0),
-//                               boxShadow: [
-//                                 BoxShadow(
-//                                   color: Colors.grey.withOpacity(0.2),
-//                                   spreadRadius: 2,
-//                                   blurRadius: 5,
-//                                   offset: const Offset(
-//                                     0,
-//                                     3,
-//                                   ), // changes position of shadow
-//                                 ),
-//                               ],
-//                             ),
-//                             child: Row(
-//                               crossAxisAlignment:
-//                                   CrossAxisAlignment
-//                                       .start, // Align content to the top
-//                               children: [
-//                                 // 1. Left Side: Avatar
-//                                 Container(
-//                                   width: 70,
-//                                   height: 70,
-//                                   decoration: BoxDecoration(
-//                                     color:
-//                                         Colors
-//                                             .deepPurple
-//                                             .shade400, // Background color for the avatar
-//                                     borderRadius: BorderRadius.circular(15.0),
-//                                   ),
-//                                   child: const Center(
-//                                     child: Icon(Icons.abc_outlined),
-//                                   ),
-//                                 ),
-//                                 const SizedBox(
-//                                   width: 15,
-//                                 ), // Space between avatar and details
-//                                 // 2. Right Side: Details Column
-//                                 Expanded(
-//                                   // Allows the column to take remaining width
-//                                   child: Column(
-//                                     crossAxisAlignment:
-//                                         CrossAxisAlignment.start,
-//                                     mainAxisSize:
-//                                         MainAxisSize
-//                                             .min, // To keep the column from taking too much height
-//                                     children: [
-//                                       // Name and Active status
-//                                       Row(
-//                                         children: [
-//                                           const Text(
-//                                             'Alex Johnson',
-//                                             style: TextStyle(
-//                                               fontSize: 18,
-//                                               fontWeight: FontWeight.bold,
-//                                               color: Colors.black87,
-//                                             ),
-//                                           ),
-//                                           const Spacer(), // Pushes "Active" to the right
-//                                           Container(
-//                                             padding: const EdgeInsets.symmetric(
-//                                               horizontal: 8,
-//                                               vertical: 4,
-//                                             ),
-//                                             decoration: BoxDecoration(
-//                                               color: Colors.green.shade100,
-//                                               borderRadius:
-//                                                   BorderRadius.circular(5),
-//                                             ),
-//                                             child: const Text(
-//                                               'Active',
-//                                               style: TextStyle(
-//                                                 fontSize: 12,
-//                                                 color: Colors.green,
-//                                                 fontWeight: FontWeight.bold,
-//                                               ),
-//                                             ),
-//                                           ),
-//                                         ],
-//                                       ),
-//                                       const SizedBox(height: 4),
-
-//                                       // Sport and Position
-//                                       Text(
-//                                         'Basketball • Point Guard',
-//                                         style: TextStyle(
-//                                           fontSize: 14,
-//                                           color: Colors.grey.shade600,
-//                                         ),
-//                                       ),
-//                                       const SizedBox(height: 10),
-
-//                                       // Performance Label
-//                                       const Text(
-//                                         'Performance',
-//                                         style: TextStyle(
-//                                           fontSize: 13,
-//                                           color: Colors.black87,
-//                                           fontWeight: FontWeight.w500,
-//                                         ),
-//                                       ),
-//                                       const SizedBox(height: 5),
-
-//                                       // Performance Bar
-//                                       LinearProgressIndicator(
-//                                         value: 0.88, // 88%
-//                                         backgroundColor: Colors.grey.shade300,
-//                                         valueColor:
-//                                             AlwaysStoppedAnimation<Color>(
-//                                               Colors.black,
-//                                             ),
-//                                         minHeight: 8,
-//                                         borderRadius: BorderRadius.circular(5),
-//                                       ),
-//                                       // The 88% text next to the progress bar (adjust positioning as needed)
-//                                       Align(
-//                                         alignment: Alignment.centerRight,
-//                                         child: Text(
-//                                           '88%',
-//                                           style: TextStyle(
-//                                             fontSize: 13,
-//                                             color: Colors.black87,
-//                                             fontWeight: FontWeight.w500,
-//                                           ),
-//                                         ),
-//                                       ),
-//                                       const SizedBox(height: 15),
-
-//                                       // View Profile Button and Icons
-//                                       Row(
-//                                         children: [
-//                                           ElevatedButton(
-//                                             onPressed: () {
-//                                               // Handle button tap
-//                                             },
-//                                             style: ElevatedButton.styleFrom(
-//                                               backgroundColor:
-//                                                   Colors
-//                                                       .deepPurple
-//                                                       .shade600, // Button background color
-//                                               foregroundColor:
-//                                                   Colors.white, // Text color
-//                                               padding:
-//                                                   const EdgeInsets.symmetric(
-//                                                     horizontal: 20,
-//                                                     vertical: 12,
-//                                                   ),
-//                                               shape: RoundedRectangleBorder(
-//                                                 borderRadius:
-//                                                     BorderRadius.circular(10),
-//                                               ),
-//                                             ),
-//                                             child: const Text('View Profile'),
-//                                           ),
-//                                           const Spacer(), // Pushes icons to the right
-//                                           Icon(
-//                                             Icons.crop_square,
-//                                             color: Colors.grey.shade600,
-//                                           ),
-//                                           const SizedBox(width: 10),
-//                                           Icon(
-//                                             Icons.people_alt,
-//                                             color: Colors.grey.shade600,
-//                                           ),
-//                                         ],
-//                                       ),
-//                                     ],
-//                                   ),
-//                                 ),
-//                               ],
-//                             ),
-//                           ),
-//                         );
-//                       },
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

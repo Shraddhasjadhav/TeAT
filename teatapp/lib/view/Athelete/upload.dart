@@ -212,6 +212,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -462,34 +463,57 @@ class _HomePageState extends State<upload_homepage> {
   void _showVideoSourceSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.grey[900],
+      clipBehavior: Clip.antiAliasWithSaveLayer,
+
       builder: (context) {
-        return SafeArea(
-          child: Wrap(
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.photo_library, color: Colors.white),
-                title: Text(
-                  'Choose from Gallery',
-                  style: GoogleFonts.quicksand(color: Colors.white),
+        return Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.rectangle,
+            gradient: LinearGradient(
+              transform: GradientRotation(100),
+              colors: [
+                const Color.fromRGBO(38, 1, 243, 1),
+                const Color.fromRGBO(23, 1, 223, 1),
+                const Color.fromRGBO(136, 2, 224, 1),
+                const Color.fromRGBO(231, 3, 220, 0.702),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Wrap(
+              children: <Widget>[
+                ListTile(
+                  leading: const Icon(Icons.photo_library, color: Colors.white),
+                  title: Text(
+                    'Choose from Gallery',
+                    style: GoogleFonts.quicksand(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop(); // Close the sheet
+                    _pickVideoFromGallery(); // This now handles picking, uploading, and navigation
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(context).pop(); // Close the sheet
-                  _pickVideoFromGallery(); // This now handles picking, uploading, and navigation
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.videocam, color: Colors.white),
-                title: Text(
-                  'Record with Camera',
-                  style: GoogleFonts.quicksand(color: Colors.white),
+                ListTile(
+                  leading: const Icon(Icons.videocam, color: Colors.white),
+                  title: Text(
+                    'Record with Camera',
+                    style: GoogleFonts.quicksand(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop(); // Close the sheet
+                    _recordVideoWithCamera(); // This now handles recording, uploading, and navigation
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(context).pop(); // Close the sheet
-                  _recordVideoWithCamera(); // This now handles recording, uploading, and navigation
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -547,7 +571,8 @@ class _HomePageState extends State<upload_homepage> {
                       Text(
                         "Upload Video",
                         style: GoogleFonts.quicksand(
-                          fontSize: 30,
+                          fontSize: 50,
+
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                           shadows: [
@@ -561,12 +586,14 @@ class _HomePageState extends State<upload_homepage> {
                       const Spacer(flex: 2), // More space before the box
                       Center(
                         child: DottedBorder(
-                          // strokeWidth: 3,
-                          // dashPattern: const [8, 4], // Dash, gap
-                          // padding: const EdgeInsets.all(6),
-                          // color: Colors.white.withOpacity(0.8),
-                          // borderType: BorderType.RRect,
-                          // radius: const Radius.circular(20),
+                          options: RectDottedBorderOptions(
+                            strokeWidth: 3,
+                            dashPattern: const [5, 5], // Dash, gap
+                            padding: const EdgeInsets.all(6),
+                            color: Colors.white.withOpacity(0.4),
+                            // borderType: BorderType.RRect,
+                            // radius: const Radius.circular(20),
+                          ),
                           child: Container(
                             // Added Container for padding inside border
                             padding: const EdgeInsets.symmetric(
@@ -698,7 +725,7 @@ class _HomePageState extends State<upload_homepage> {
                                   height: 50,
                                   width: 180,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(20),
                                     gradient: const LinearGradient(
                                       colors: [
                                         Color.fromRGBO(38, 1, 243, 1),
@@ -1274,7 +1301,7 @@ class AnalysisService {
             .collection("Result")
             .doc("Analyst")
             .collection("general")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(general_map);
         break;
 
@@ -1321,7 +1348,7 @@ class AnalysisService {
             .collection("Result")
             .doc("Analyst")
             .collection("squrt")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(squrt_map);
         break;
 
@@ -1357,7 +1384,7 @@ class AnalysisService {
             .collection("Result")
             .doc("Analyst")
             .collection("bicepCurl")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(bicepCurl_map);
         break;
 
@@ -1384,7 +1411,7 @@ class AnalysisService {
             .collection("Result")
             .doc("Analyst")
             .collection("cricket")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(cricket_map);
         break;
     }
@@ -1589,7 +1616,7 @@ class ResultPage extends StatelessWidget {
             .collection("Result")
             .doc("Type")
             .collection("general")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(general_map);
         break;
       case AnalysisType.squat:
@@ -1632,7 +1659,7 @@ class ResultPage extends StatelessWidget {
             .collection("Result")
             .doc("Type")
             .collection("squrt")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(squrt);
         break;
       case AnalysisType.bicepCurl:
@@ -1672,7 +1699,7 @@ class ResultPage extends StatelessWidget {
             .collection("Result")
             .doc("Type")
             .collection("bicep")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(bicepCurl_map);
 
         break;
@@ -1716,7 +1743,7 @@ class ResultPage extends StatelessWidget {
             .collection("Result")
             .doc("Type")
             .collection("Cricket")
-            .doc()
+            .doc(FirebaseAuth.instance.currentUser!.uid)
             .set(cricket_map);
         break;
     }

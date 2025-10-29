@@ -29,8 +29,11 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
     QuerySnapshot<Map<String, dynamic>> data =
         await _firebaseFirestore.collection("Coach").get();
     setState(() {
+      int index = 0;
       for (var ele in data.docs) {
         coach.add(ele.data());
+        coach[index]["id"] = ele.id;
+        index++;
       }
     });
   }
@@ -44,7 +47,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
       "experience": "12 yrs",
       "athletes": "147",
       "rating": "96%",
-      "price": "\$85/session",
+      "price": "\₹85/session",
       "available": true,
     },
     {
@@ -53,7 +56,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
       "experience": "10 yrs",
       "athletes": "124",
       "rating": "92%",
-      "price": "\$80/session",
+      "price": "\₹80/session",
       "available": true,
     },
     {
@@ -62,7 +65,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
       "experience": "8 yrs",
       "athletes": "98",
       "rating": "94%",
-      "price": "\$75/session",
+      "price": "\₹75/session",
       "available": true,
     },
     {
@@ -71,7 +74,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
       "experience": "7 yrs",
       "athletes": "86",
       "rating": "91%",
-      "price": "\$70/session",
+      "price": "\₹70/session",
       "available": true,
     },
     {
@@ -80,7 +83,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
       "experience": "15 yrs",
       "athletes": "203",
       "rating": "97%",
-      "price": "\$95/session",
+      "price": "\₹95/session",
       "available": false,
     },
   ];
@@ -116,10 +119,12 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
           final name = coach_map["Name"].toString().toLowerCase();
           final specialty = coach_map["expert"].toString().toLowerCase();
           final email = coach_map["Email"].toString().toLowerCase();
+          final id = coach_map["id"].toString().toLowerCase();
           final query = searchQuery.toLowerCase();
           return name.contains(query) ||
               specialty.contains(query) ||
-              email.contains(query);
+              email.contains(query) ||
+              id.contains(query);
         }).toList();
     final filteredCoaches_2 =
         coaches.where((coach_map) {
@@ -257,6 +262,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
               for (var coach in filteredCoaches)
                 _buildCoachCard(
                   context,
+
                   name: coach["Name"] ?? "Not Available",
                   specialty: coach["expert"] ?? "Not Available",
                   experience: coaches[index]["Experience"] ?? "Not Available",
@@ -265,6 +271,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
                   price: coaches[index]["price"] ?? "Not Available",
                   available: coaches[index]["available"] ?? "Not Available",
                   email: coach["Email"] ?? "Not Available",
+                  id: coach["id"] ?? "Not Available",
                 ),
 
             const SizedBox(height: 30),
@@ -285,6 +292,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
     required String price,
     required bool available,
     required String email,
+    required String id,
   }) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -400,6 +408,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
                                     price: price,
                                     available: available,
                                     email: email,
+                                    id: id,
                                   ),
                             ),
                           );

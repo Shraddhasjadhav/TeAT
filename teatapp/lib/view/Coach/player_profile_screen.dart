@@ -96,7 +96,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                       Tab(child: Align(child: Text("Overview"))),
                       Tab(child: Align(child: Text("Stats"))),
                       Tab(child: Align(child: Text("Videos"))),
-                      Tab(child: Align(child: Text("Feedback"))),
+                      Tab(child: Align(child: Text("Chat"))),
                     ],
                   ),
                 ),

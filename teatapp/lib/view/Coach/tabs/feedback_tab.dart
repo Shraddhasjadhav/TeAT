@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:teatapp/view/Additional/video_call_screen.dart';
 
 // Your ChatService class (no changes needed)
 class ChatService {
@@ -121,19 +123,59 @@ class FeedbackTab extends StatelessWidget {
     _messageController.clear();
   }
 
+  String getChatRoomId(String uid1, String uid2) {
+    if (uid1.compareTo(uid2) < 0) {
+      return '${uid1}_${uid2}';
+    } else {
+      return '${uid2}_${uid1}';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Get IDs safely
-    log("${data_map["id"]}");
+
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
     final selectedUserId = data_map["id"] ?? "";
     final selectedUserName =
         data_map["Name"]?.toString() ?? "User"; // For AppBar
 
     return Scaffold(
-      appBar: AppBar(title: Text('Chat with $selectedUserName')),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Row(
+              children: [
+                Center(
+                  child: Text(
+                    'Chat with $selectedUserName',
+                    style: GoogleFonts.quicksand(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Spacer(),
+                ElevatedButton(
+                  onPressed: () {
+                    log("video call");
+                    VideoCallScreen(
+                      chatRoomId: getChatRoomId(
+                        FirebaseAuth.instance.currentUser!.uid,
+                        data_map["id"],
+                      ),
+                      currentUserId: FirebaseAuth.instance.currentUser!.uid,
+                      selectedUserId: data_map["id"],
+                      currentUserName:
+                          FirebaseAuth.instance.currentUser!.displayName!,
+                    );
+                  },
+                  child: Icon(Icons.videocam, size: 25, color: Colors.blue),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               // FIX 3: Use the safe IDs in the stream

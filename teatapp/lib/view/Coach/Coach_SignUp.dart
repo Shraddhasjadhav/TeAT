@@ -1,5 +1,8 @@
 import 'dart:developer';
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:teatapp/view/Athelete/LoginScreen.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
@@ -18,6 +21,9 @@ bool vis = true;
 
 class _SignupscreenState extends State<Coach_SignupScreen>
     with SingleTickerProviderStateMixin {
+  final ImagePicker _imagePicker = ImagePicker();
+
+  XFile? selectedImgFile;
   TextEditingController user = TextEditingController();
   TextEditingController pass = TextEditingController();
   TextEditingController name = TextEditingController();
@@ -33,6 +39,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
   bool _isButtonPressed = false;
+  String? picture;
 
   Icon _eye(bool close) {
     return Icon(close ? Icons.visibility_off : Icons.remove_red_eye);
@@ -95,16 +102,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                           width: 140,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color.fromRGBO(38, 1, 243, 1),
-                                Color.fromRGBO(23, 1, 223, 1),
-                                Color.fromRGBO(136, 2, 224, 1),
-                                Color.fromRGBO(231, 3, 220, 0.702),
-                              ],
-                            ),
+
                             boxShadow: [
                               BoxShadow(
                                 color: Color.fromRGBO(79, 70, 229, 0.3),
@@ -113,10 +111,9 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                               ),
                             ],
                           ),
-                          child: const Center(
-                            child: Text(
-                              "🏃‍♂️",
-                              style: TextStyle(fontSize: 50),
+                          child: Center(
+                            child: ClipOval(
+                              child: Image.asset("assets/Images/Logo.jpg"),
                             ),
                           ),
                         ),
@@ -139,11 +136,11 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                     ),
                   ),
                   const SizedBox(height: 40),
-
+                  _animatedField(_buildProfile(), 0),
                   // 📝 All TextFields with Animated Opacity
                   _animatedField(
                     _buildTextField("Name", name, Icons.person, "Full Name"),
-                    0,
+                    1,
                   ),
                   _animatedField(
                     _buildDateTextField(
@@ -152,11 +149,11 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                       Icons.calendar_month,
                       "DOB",
                     ),
-                    1,
+                    2,
                   ),
                   _animatedField(
                     _buildTextField("Gender", sex, Icons.people, "Sex"),
-                    2,
+                    3,
                   ),
                   _animatedField(
                     _buildTextField(
@@ -165,7 +162,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                       Icons.phone,
                       "Mobile No",
                     ),
-                    3,
+                    4,
                   ),
                   _animatedField(
                     _buildTextField(
@@ -174,7 +171,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                       Icons.sports_esports,
                       "Expert",
                     ),
-                    4,
+                    5,
                   ),
 
                   _animatedField(
@@ -184,7 +181,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                       Icons.email,
                       "Email Address",
                     ),
-                    5,
+                    6,
                   ),
                   _animatedField(_buildPasswordField(), 6),
 
@@ -248,6 +245,21 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                                 // Get the unique ID of the newly created user
                                 String? uid = userCredential.user?.uid;
 
+                                String filePath = 'Coach_pictures/${user.text}';
+                                Reference storageRef = FirebaseStorage.instance
+                                    .ref("images/")
+                                    .child(filePath);
+
+                                // Upload the file
+                                File file = File(selectedImgFile!.path);
+                                UploadTask uploadTask = storageRef.putFile(
+                                  file,
+                                );
+                                TaskSnapshot snapshot = await uploadTask;
+
+                                // Get the download URL
+                                String downloadUrl =
+                                    await snapshot.ref.getDownloadURL();
                                 if (uid != null) {
                                   // 2. Populate data map INSIDE the callback
                                   Map<String, dynamic> newPlayerData = {
@@ -258,9 +270,9 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                                     "Email": user.text.trim(),
                                     "expert": expert.text.trim(),
                                     "status": "active",
+                                    "image": downloadUrl,
                                     // 1. DO NOT store the password
                                   };
-
                                   // 3. Use .doc(uid).set() to link data to the auth user
                                   await _firebaseFirestore
                                       .collection("Coach")
@@ -323,7 +335,7 @@ class _SignupscreenState extends State<Coach_SignupScreen>
                         ),
                       ),
                     ),
-                    6,
+                    7,
                   ),
 
                   const SizedBox(height: 10),
@@ -420,6 +432,48 @@ class _SignupscreenState extends State<Coach_SignupScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _pickAvatarImage() async {
+    try {
+      final pickedFile = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          selectedImgFile = pickedFile;
+        });
+        log("Selected image path: ${pickedFile.path}");
+      } else {
+        log("No image selected");
+      }
+    } catch (e) {
+      log("Error picking image: $e");
+    }
+  }
+
+  Widget _buildProfile() {
+    return GestureDetector(
+      onTap: _pickAvatarImage,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(50),
+        child:
+            selectedImgFile == null
+                ? Image.network(
+                  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
+                  height: 150,
+                  width: 150,
+                  fit: BoxFit.cover,
+                )
+                : Image.file(
+                  File(selectedImgFile!.path),
+                  height: 150,
+                  width: 150,
+                  fit: BoxFit.cover,
+                ),
       ),
     );
   }

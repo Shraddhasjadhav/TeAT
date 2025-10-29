@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -14,21 +16,23 @@ class CoachDashboard extends StatefulWidget {
   String price;
   bool available;
   String email;
+  String id;
 
   CoachDashboard({
     super.key,
-    required String this.name,
-    required String this.specialty,
-    required String this.experience,
-    required String this.athletes,
-    required String this.rating,
-    required String this.price,
-    required bool this.available,
-    required String this.email,
+    required this.name,
+    required this.specialty,
+    required this.experience,
+    required this.athletes,
+    required this.rating,
+    required this.price,
+    required this.available,
+    required this.email,
+    required this.id,
   });
 
   static List<Map<String, dynamic>> coach = [];
-  static String id = "";
+
   FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   _get() async {
@@ -43,7 +47,7 @@ class CoachDashboard extends StatefulWidget {
   }
 
   @override
-  State<CoachDashboard> createState() => _CoachDashboardState();
+  State<CoachDashboard> createState() => _CoachDashboardState(id: id);
 
   static Widget _infoItem(IconData icon, String text) {
     return Row(
@@ -55,7 +59,26 @@ class CoachDashboard extends StatefulWidget {
     );
   }
 
-  static Widget _actionButton(IconData icon, String text, Color color) {
+  static Widget _actionButton_call(IconData icon, String text, Color color) {
+    return ElevatedButton.icon(
+      onPressed: () {},
+      icon: Icon(icon, size: 16),
+      label: Text(text, style: GoogleFonts.poppins(fontSize: 12)),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+    );
+  }
+
+  static Widget _actionButton_videocall({
+    required IconData icon,
+    required String text,
+    required Color color,
+    required String selectedUserId,
+    required String currentUserId,
+  }) {
     return ElevatedButton.icon(
       onPressed: () {},
       icon: Icon(icon, size: 16),
@@ -244,6 +267,9 @@ class CoachDashboard extends StatefulWidget {
 }
 
 class _CoachDashboardState extends State<CoachDashboard> {
+  String id;
+  _CoachDashboardState({required this.id});
+
   @override
   void initState() {
     super.initState();
@@ -251,8 +277,10 @@ class _CoachDashboardState extends State<CoachDashboard> {
   }
 
   FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+
   @override
   Widget build(BuildContext context) {
+    log("$id");
     return Scaffold(
       backgroundColor: const Color(0xfff6f8fc),
       appBar: AppBar(
@@ -275,6 +303,8 @@ class _CoachDashboardState extends State<CoachDashboard> {
             _buildProfileCard(
               context,
               name: widget.name,
+              id: widget.id,
+
               experience: widget.experience,
               expert: widget.specialty,
             ),
@@ -296,7 +326,7 @@ class _CoachDashboardState extends State<CoachDashboard> {
   Widget _buildProfileCard(
     BuildContext context, {
     required name,
-
+    required String id,
     required String expert,
     required String experience,
   }) {
@@ -397,18 +427,20 @@ class _CoachDashboardState extends State<CoachDashboard> {
                 text: "Message",
                 color: Color.fromARGB(255, 178, 242, 250),
                 context: context,
-                selectedUserId: CoachDashboard.id ?? "",
+                selectedUserId: id ?? "",
                 currentUserId: _firebaseAuth.currentUser!.uid ?? "",
               ),
-              CoachDashboard._actionButton(
+              CoachDashboard._actionButton_call(
                 Icons.call,
                 "Call",
                 const Color.fromARGB(255, 170, 182, 249),
               ),
-              CoachDashboard._actionButton(
-                Icons.videocam,
-                "Video",
-                const Color.fromARGB(255, 239, 174, 251),
+              CoachDashboard._actionButton_videocall(
+                icon: Icons.videocam,
+                text: "Video",
+                color: const Color.fromARGB(255, 239, 174, 251),
+                currentUserId: _firebaseAuth.currentUser!.uid ?? "",
+                selectedUserId: id ?? "",
               ),
             ],
           ),

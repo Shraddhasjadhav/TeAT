@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:teatapp/Controller/Player_login.dart';
+import 'package:teatapp/view/Additional/Example%20Global%20Listener.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
@@ -362,118 +363,103 @@ class _LoginscreenState extends State<LoginScreen>
                                       pass.clear();
                                       Navigator.of(context).pushAndRemoveUntil(
                                         MaterialPageRoute(
-                                          builder: (context) {
-                                            return NavigationBarAdmin();
-                                          },
+                                          builder:
+                                              (context) => NavigationBarAdmin(),
                                         ),
-                                        (Route) => true,
+                                        (Route<dynamic> route) => false,
                                       );
-                                    } else {
-                                      if (user.text.trim().isNotEmpty &&
-                                          pass.text.trim().isNotEmpty) {
-                                        try {
-                                          // Perform different login logic based on selected role
-                                          if (_selectedLogin == 0) {
-                                            // Player login
-                                            UserCredential userCredential =
-                                                await _firebaseAuthObj
-                                                    .signInWithEmailAndPassword(
-                                                      email: user.text.trim(),
-                                                      password:
-                                                          pass.text.trim(),
-                                                    );
-                                            QuerySnapshot<Map<String, dynamic>>
-                                            UserData =
-                                                await _firebaseFirestore
-                                                    .collection("Player")
-                                                    .get();
-                                            id = userCredential.user!.uid;
-                                            email = user.text.trim();
-                                            Map<String, dynamic> data = {
-                                              "email": user.text.trim(),
-                                              "isUserLoggedIn": true,
-                                              "userId":
-                                                  userCredential.user!.uid,
-                                              "login": "player",
-                                            };
-                                            PlayerLogin().setSharedPrefData(
-                                              data,
-                                            );
-                                            Snackbarcls.showSnackBar(
-                                              context,
-                                              "SignUp Succesfully",
-                                            );
-                                            login = "player";
-                                            user.clear();
-                                            pass.clear();
+                                      return;
+                                    }
 
-                                            Navigator.of(
-                                              context,
-                                            ).pushReplacement(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) =>
-                                                        NavigationBarExample(),
-                                              ),
-                                            );
-                                          } else {
-                                            // Coach login page (you can change this)
-                                            UserCredential userCredential =
-                                                await _firebaseAuthObj
-                                                    .signInWithEmailAndPassword(
-                                                      email: user.text,
-                                                      password: pass.text,
-                                                    );
-                                            Map<String, dynamic> data = {
-                                              "email": user.text.trim(),
-                                              "isUserLoggedIn": true,
-                                              "userId":
-                                                  userCredential.user!.uid,
-                                              "login": "coach",
-                                            };
-                                            PlayerLogin().setSharedPrefData(
-                                              data,
-                                            );
-                                            Snackbarcls.showSnackBar(
-                                              context,
-                                              "SignUp Succesfully",
-                                            );
-                                            login = "coach";
-                                            user.clear();
-                                            pass.clear();
-                                            Navigator.of(
-                                              context,
-                                            ).pushAndRemoveUntil(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) =>
-                                                        CoachBottomnavigationbar(),
-                                              ),
-                                              (Route<dynamic> route) => true,
-                                            );
-                                          }
-                                        } on FirebaseAuthException catch (
-                                          error
-                                        ) {
-                                          log("code:${error.code}");
-                                          log("error:${error.message}");
-                                          Snackbarcls.showSnackBar(
-                                            context,
-                                            "Error Occur",
-                                            bgcolor: Colors.red,
-                                          );
-                                        }
+                                    if (user.text.trim().isEmpty ||
+                                        pass.text.trim().isEmpty) {
+                                      Snackbarcls.showSnackBar(
+                                        context,
+                                        "Please fill all fields",
+                                        bgcolor: Colors.red,
+                                      );
+                                      return;
+                                    }
 
-                                        setState() {}
-                                      } else {
+                                    try {
+                                      // Attempt sign in
+                                      UserCredential userCredential =
+                                          await _firebaseAuthObj
+                                              .signInWithEmailAndPassword(
+                                                email: user.text.trim(),
+                                                password: pass.text.trim(),
+                                              );
+
+                                      final userObj =
+                                          _firebaseAuthObj.currentUser;
+                                      if (userObj == null) {
                                         Snackbarcls.showSnackBar(
                                           context,
-                                          "error",
+                                          "Login failed. Try again.",
                                           bgcolor: Colors.red,
                                         );
+                                        return;
                                       }
+
+                                      final String currentUserId = userObj.uid;
+                                      // final String currentUserName =
+                                      //     userObj.displayName ??
+                                      //     (_selectedLogin == 0
+                                      //         ? "Player"
+                                      //         : "Coach");
+
+                                      // Save login info locally
+                                      PlayerLogin().setSharedPrefData({
+                                        "email": user.text.trim(),
+                                        "isUserLoggedIn": true,
+                                        "userId": currentUserId,
+                                        "login":
+                                            _selectedLogin == 0
+                                                ? "player"
+                                                : "coach",
+                                      });
+
+                                      Snackbarcls.showSnackBar(
+                                        context,
+                                        "Login Successfully",
+                                      );
+
+                                      user.clear();
+                                      pass.clear();
+
+                                      // Choose destination
+                                      Widget nextScreen =
+                                          _selectedLogin == 0
+                                              ? NavigationBarExample()
+                                              : CoachBottomnavigationbar();
+
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => nextScreen,
+                                          // CallListenerWrapper(
+                                          //   currentUserId: currentUserId,
+                                          //   currentUserName:
+                                          //       currentUserName,
+                                          //   child: nextScreen,
+                                          // ),
+                                        ),
+                                      );
+                                    } on FirebaseAuthException catch (error) {
+                                      Snackbarcls.showSnackBar(
+                                        context,
+                                        error.message ?? "Error Occurred",
+                                        bgcolor: Colors.red,
+                                      );
+                                    } catch (e) {
+                                      Snackbarcls.showSnackBar(
+                                        context,
+                                        "Something went wrong",
+                                        bgcolor: Colors.red,
+                                      );
                                     }
                                   },
+
                                   child: Text(
                                     _selectedLogin == 0
                                         ? "Login as Player"
@@ -568,257 +554,3 @@ class _LoginscreenState extends State<LoginScreen>
     );
   }
 }
-
-// import 'dart:developer';
-// import 'package:teatapp/HomeScreen.dart';
-// import 'package:teatapp/SignUp.dart';
-// import 'package:teatapp/snackbar.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:flutter/material.dart';
-// import 'package:google_fonts/google_fonts.dart';
-
-// class LoginScreen extends StatefulWidget {
-//   const LoginScreen({super.key});
-
-//   @override
-//   State<LoginScreen> createState() => _LoginscreenState();
-// }
-
-// bool vis = true;
-
-// class _LoginscreenState extends State<LoginScreen> {
-//   TextEditingController user = TextEditingController();
-//   TextEditingController pass = TextEditingController();
-//   final FirebaseAuth _firebaseAuthObj = FirebaseAuth.instance;
-
-//   Icon _eye(bool close) {
-//     if (close) {
-//       return Icon(Icons.visibility_off);
-//     } else {
-//       return Icon(Icons.remove_red_eye);
-//     }
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(centerTitle: true),
-//       body: Container(
-//         child: Padding(
-//           padding: EdgeInsets.all(20),
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.center,
-//                 children: [
-//                   Column(
-//                     children: [
-//                       Container(
-//                         height: 140,
-//                         width: 140,
-//                         decoration: BoxDecoration(
-//                           shape: BoxShape.rectangle,
-//                           borderRadius: BorderRadius.circular(20),
-//                           gradient: LinearGradient(
-//                             begin: Alignment.topLeft,
-//                             end: Alignment.bottomRight,
-//                             colors: [
-//                               Color.fromRGBO(38, 1, 243, 1),
-//                               Color.fromRGBO(23, 1, 223, 1),
-//                               Color.fromRGBO(136, 2, 224, 1),
-//                               Color.fromRGBO(231, 3, 220, 0.702),
-//                             ],
-//                           ),
-//                           boxShadow: [
-//                             BoxShadow(
-//                               color: Color.fromRGBO(79, 70, 229, 0.3),
-//                               blurRadius: 24,
-//                               offset: Offset(0, 8),
-//                             ),
-//                           ],
-//                         ),
-//                         child: Center(
-//                           child: Text("🏃‍♂️", style: TextStyle(fontSize: 50)),
-//                         ),
-//                       ),
-//                       Text(
-//                         "Welcome Back",
-//                         style: GoogleFonts.quicksand(
-//                           fontSize: 40,
-//                           fontWeight: FontWeight.w800,
-//                         ),
-//                       ),
-//                       Text(
-//                         "Sign in to track your performance",
-//                         style: GoogleFonts.quicksand(
-//                           fontSize: 20,
-//                           fontWeight: FontWeight.w600,
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ],
-//               ),
-//               SizedBox(height: 50),
-//               TextField(
-//                 controller: user,
-//                 decoration: InputDecoration(
-//                   prefixIcon: Icon(Icons.email),
-//                   hintText: "Email Address",
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(20),
-//                     borderSide: BorderSide(style: BorderStyle.solid),
-//                   ),
-//                 ),
-//               ),
-//               SizedBox(height: 10),
-//               TextField(
-//                 controller: pass,
-//                 decoration: InputDecoration(
-//                   prefixIcon: Icon(Icons.password),
-//                   suffixIcon: GestureDetector(
-//                     onTap: () {
-//                       if (vis) {
-//                         vis = false;
-//                       } else {
-//                         vis = true;
-//                       }
-//                       setState(() {});
-//                     },
-//                     child: _eye(vis),
-//                   ),
-//                   hintText: "Password",
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(20),
-//                     borderSide: BorderSide(style: BorderStyle.solid),
-//                   ),
-//                 ),
-//               ),
-//               SizedBox(height: 30),
-//               Row(
-//                 children: [
-//                   SizedBox(width: 250),
-//                   Text(
-//                     "Forget Password ?",
-//                     style: GoogleFonts.quicksand(
-//                       fontSize: 15,
-//                       fontWeight: FontWeight.w700,
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//               SizedBox(height: 30),
-//               Container(
-//                 height: 50,
-//                 width: 350,
-
-//                 decoration: BoxDecoration(
-//                   borderRadius: BorderRadius.circular(20),
-//                   gradient: LinearGradient(
-//                     colors: [
-//                       Color.fromRGBO(38, 1, 243, 1),
-//                       Color.fromRGBO(23, 1, 223, 1),
-//                       Color.fromRGBO(136, 2, 224, 1),
-//                       Color.fromRGBO(231, 3, 220, 0.702),
-//                     ],
-//                   ),
-//                 ),
-//                 child: ElevatedButton(
-//                   style: ElevatedButton.styleFrom(
-//                     backgroundColor: Colors.transparent,
-//                     shadowColor: Colors.transparent,
-//                     foregroundColor: Colors.white,
-//                   ),
-//                   onPressed: () async {
-//                     if (user.text.trim().isNotEmpty &&
-//                         pass.text.trim().isNotEmpty) {
-//                       try {
-//                         UserCredential userCredential = await _firebaseAuthObj
-//                             .signInWithEmailAndPassword(
-//                               email: user.text,
-//                               password: pass.text,
-//                             );
-//                         Snackbarcls().showSnackBar(
-//                           context,
-//                           "SignUp Succesfully",
-//                         );
-//                         user.clear();
-//                         pass.clear();
-//                         Navigator.of(context).pushReplacement(
-//                           MaterialPageRoute(
-//                             builder: (context) {
-//                               return HomeScreen();
-//                             },
-//                           ),
-//                         );
-//                       } on FirebaseAuthException catch (error) {
-//                         log("code:${error.code}");
-//                         log("error:${error.message}");
-//                       }
-//                     }
-//                   },
-
-//                   child: Text(
-//                     "Log In",
-//                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-//                   ),
-//                 ),
-//               ),
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.center,
-//                 children: [
-//                   Text(
-//                     "Don't have an Account?",
-//                     style: GoogleFonts.quicksand(
-//                       fontSize: 16,
-//                       fontWeight: FontWeight.w700,
-//                     ),
-//                   ),
-
-//                   TextButton(
-//                     onPressed: () {
-//                       Navigator.of(context).push(
-//                         MaterialPageRoute(
-//                           builder: (context) {
-//                             return SignupScreen();
-//                           },
-//                         ),
-//                       );
-//                     },
-//                     child: Text(
-//                       "  Sign up",
-//                       style: GoogleFonts.quicksand(
-//                         fontSize: 17,
-//                         fontWeight: FontWeight.w700,
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
-//                       try {
-//                         UserCredential userCredential = await _firebaseAuthObj
-//                             .signInWithEmailAndPassword(
-//                               email: user.text,
-//                               password: pass.text,
-//                             );
-//                         Snackbarcls().showSnackBar(
-//                           context,
-//                           "SignUp Succesfully",
-//                         );
-//                         user.clear();
-//                         pass.clear();
-// //                       }
-// on FirebaseAuthException catch (error) {
-// //                         log("code:${error.code}");
-// //                         log("error:${error.message}");
-// //                       }

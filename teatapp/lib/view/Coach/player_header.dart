@@ -38,7 +38,7 @@ class _PlayerHeaderState extends State<PlayerHeader> {
               child: CircleAvatar(
                 radius: 38,
                 backgroundImage: NetworkImage(
-                  player["ProfileImage"] ??
+                  player["ProfileImageURL"] ??
                       'https://i.pravatar.cc/150?u=alexjohnson',
                 ),
               ),

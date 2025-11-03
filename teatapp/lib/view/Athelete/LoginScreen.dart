@@ -112,408 +112,429 @@ class _LoginscreenState extends State<LoginScreen>
 
           Padding(
             padding: const EdgeInsets.only(top: 150, right: 20, left: 20),
-            child: Container(
-              height: 700,
-              width: 500,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(40),
-              ),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // 🌀 Header Section
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 800),
-                            curve: Curves.easeInOut,
-                            transform: Matrix4.translationValues(
-                              0,
-                              _isButtonPressed ? -5 : 0,
-                              0,
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  height: 150,
-                                  width: 200,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(50),
-
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Color.fromRGBO(79, 70, 229, 0.3),
-                                        blurRadius: 24,
-                                        offset: const Offset(0, 8),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: ClipOval(
-                                      child: Image.asset(
-                                        "assets/Images/Logo.jpg",
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Text(
-                                  _selectedLogin == 0
-                                      ? "Player Login"
-                                      : "Coach Login",
-                                  style: GoogleFonts.quicksand(
-                                    fontSize: 35,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "Sign in to track your performance",
-                                  style: GoogleFonts.quicksand(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          const SizedBox(height: 40),
-
-                          // Toggle Buttons for Player / Coach
-                          Container(
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap:
-                                        () =>
-                                            setState(() => _selectedLogin = 0),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        gradient:
-                                            _selectedLogin == 0
-                                                ? const LinearGradient(
-                                                  colors: [
-                                                    Color.fromRGBO(
-                                                      38,
-                                                      1,
-                                                      243,
-                                                      1,
-                                                    ),
-                                                    Color.fromRGBO(
-                                                      136,
-                                                      2,
-                                                      224,
-                                                      1,
-                                                    ),
-                                                  ],
-                                                )
-                                                : null,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          "Player",
-                                          style: TextStyle(
-                                            color:
-                                                _selectedLogin == 0
-                                                    ? Colors.white
-                                                    : Colors.black54,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap:
-                                        () =>
-                                            setState(() => _selectedLogin = 1),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        gradient:
-                                            _selectedLogin == 1
-                                                ? const LinearGradient(
-                                                  colors: [
-                                                    Color.fromRGBO(
-                                                      38,
-                                                      1,
-                                                      243,
-                                                      1,
-                                                    ),
-                                                    Color.fromRGBO(
-                                                      136,
-                                                      2,
-                                                      224,
-                                                      1,
-                                                    ),
-                                                  ],
-                                                )
-                                                : null,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          "Coach",
-                                          style: TextStyle(
-                                            color:
-                                                _selectedLogin == 1
-                                                    ? Colors.white
-                                                    : Colors.black54,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          const SizedBox(height: 40),
-
-                          // Common Login Fields
-                          _buildTextField(
-                            "Email Address",
-                            user,
-                            Icons.email,
-                            false,
-                          ),
-                          const SizedBox(height: 15),
-                          _buildTextField(
-                            "Password",
-                            pass,
-                            Icons.password,
-                            true,
-                          ),
-
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              const Spacer(),
-                              Text(
-                                "Forget Password?",
-                                style: GoogleFonts.quicksand(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
+            child: Center(
+              child: Container(
+                height: 700,
+                width: 500,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(40),
+                ),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // 🌀 Header Section
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 800),
+                              curve: Curves.easeInOut,
+                              transform: Matrix4.translationValues(
+                                0,
+                                _isButtonPressed ? -5 : 0,
+                                0,
                               ),
-                            ],
-                          ),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    height: 150,
+                                    width: 200,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(50),
 
-                          const SizedBox(height: 30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Color.fromRGBO(
+                                            79,
+                                            70,
+                                            229,
+                                            0.3,
+                                          ),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: ClipOval(
+                                        child: Image.asset(
+                                          "assets/Images/Logo.jpg",
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  Text(
+                                    _selectedLogin == 0
+                                        ? "Player Login"
+                                        : "Coach Login",
+                                    style: GoogleFonts.quicksand(
+                                      fontSize: 35,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    "Sign in to track your performance",
+                                    style: GoogleFonts.quicksand(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
 
-                          // Login Button
-                          GestureDetector(
-                            onTapDown:
-                                (_) => setState(() => _isButtonPressed = true),
-                            onTapUp:
-                                (_) => setState(() => _isButtonPressed = false),
-                            onTapCancel:
-                                () => setState(() => _isButtonPressed = false),
-                            child: AnimatedScale(
-                              scale: _isButtonPressed ? 0.95 : 1.0,
-                              duration: const Duration(milliseconds: 150),
-                              child: Container(
-                                height: 50,
-                                width: 350,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color.fromRGBO(38, 1, 243, 1),
-                                      Color.fromRGBO(136, 2, 224, 1),
-                                    ],
+                            const SizedBox(height: 40),
+
+                            // Toggle Buttons for Player / Coach
+                            Container(
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap:
+                                          () => setState(
+                                            () => _selectedLogin = 0,
+                                          ),
+                                      child: AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 300,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                          gradient:
+                                              _selectedLogin == 0
+                                                  ? const LinearGradient(
+                                                    colors: [
+                                                      Color.fromRGBO(
+                                                        38,
+                                                        1,
+                                                        243,
+                                                        1,
+                                                      ),
+                                                      Color.fromRGBO(
+                                                        136,
+                                                        2,
+                                                        224,
+                                                        1,
+                                                      ),
+                                                    ],
+                                                  )
+                                                  : null,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            "Player",
+                                            style: TextStyle(
+                                              color:
+                                                  _selectedLogin == 0
+                                                      ? Colors.white
+                                                      : Colors.black54,
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap:
+                                          () => setState(
+                                            () => _selectedLogin = 1,
+                                          ),
+                                      child: AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 300,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                          gradient:
+                                              _selectedLogin == 1
+                                                  ? const LinearGradient(
+                                                    colors: [
+                                                      Color.fromRGBO(
+                                                        38,
+                                                        1,
+                                                        243,
+                                                        1,
+                                                      ),
+                                                      Color.fromRGBO(
+                                                        136,
+                                                        2,
+                                                        224,
+                                                        1,
+                                                      ),
+                                                    ],
+                                                  )
+                                                  : null,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            "Coach",
+                                            style: TextStyle(
+                                              color:
+                                                  _selectedLogin == 1
+                                                      ? Colors.white
+                                                      : Colors.black54,
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: 40),
+
+                            // Common Login Fields
+                            _buildTextField(
+                              "Email Address",
+                              user,
+                              Icons.email,
+                              false,
+                            ),
+                            const SizedBox(height: 15),
+                            _buildTextField(
+                              "Password",
+                              pass,
+                              Icons.password,
+                              true,
+                            ),
+
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                const Spacer(),
+                                Text(
+                                  "Forget Password?",
+                                  style: GoogleFonts.quicksand(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    foregroundColor: Colors.white,
+                              ],
+                            ),
+
+                            const SizedBox(height: 30),
+
+                            // Login Button
+                            GestureDetector(
+                              onTapDown:
+                                  (_) =>
+                                      setState(() => _isButtonPressed = true),
+                              onTapUp:
+                                  (_) =>
+                                      setState(() => _isButtonPressed = false),
+                              onTapCancel:
+                                  () =>
+                                      setState(() => _isButtonPressed = false),
+                              child: AnimatedScale(
+                                scale: _isButtonPressed ? 0.95 : 1.0,
+                                duration: const Duration(milliseconds: 150),
+                                child: Container(
+                                  height: 50,
+                                  width: 350,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color.fromRGBO(38, 1, 243, 1),
+                                        Color.fromRGBO(136, 2, 224, 1),
+                                      ],
+                                    ),
                                   ),
-                                  onPressed: () async {
-                                    if (user.text == "admin" &&
-                                        pass.text == "123456") {
-                                      user.clear();
-                                      pass.clear();
-                                      Navigator.of(context).pushAndRemoveUntil(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => NavigationBarAdmin(),
-                                        ),
-                                        (Route<dynamic> route) => false,
-                                      );
-                                      return;
-                                    }
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      shadowColor: Colors.transparent,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    onPressed: () async {
+                                      if (user.text == "admin" &&
+                                          pass.text == "123456") {
+                                        user.clear();
+                                        pass.clear();
+                                        Navigator.of(
+                                          context,
+                                        ).pushAndRemoveUntil(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) =>
+                                                    NavigationBarAdmin(),
+                                          ),
+                                          (Route<dynamic> route) => false,
+                                        );
+                                        return;
+                                      }
 
-                                    if (user.text.trim().isEmpty ||
-                                        pass.text.trim().isEmpty) {
-                                      Snackbarcls.showSnackBar(
-                                        context,
-                                        "Please fill all fields",
-                                        bgcolor: Colors.red,
-                                      );
-                                      return;
-                                    }
-
-                                    try {
-                                      // Attempt sign in
-                                      UserCredential userCredential =
-                                          await _firebaseAuthObj
-                                              .signInWithEmailAndPassword(
-                                                email: user.text.trim(),
-                                                password: pass.text.trim(),
-                                              );
-
-                                      final userObj =
-                                          _firebaseAuthObj.currentUser;
-                                      if (userObj == null) {
+                                      if (user.text.trim().isEmpty ||
+                                          pass.text.trim().isEmpty) {
                                         Snackbarcls.showSnackBar(
                                           context,
-                                          "Login failed. Try again.",
+                                          "Please fill all fields",
                                           bgcolor: Colors.red,
                                         );
                                         return;
                                       }
 
-                                      final String currentUserId = userObj.uid;
-                                      // final String currentUserName =
-                                      //     userObj.displayName ??
-                                      //     (_selectedLogin == 0
-                                      //         ? "Player"
-                                      //         : "Coach");
+                                      try {
+                                        // Attempt sign in
+                                        UserCredential userCredential =
+                                            await _firebaseAuthObj
+                                                .signInWithEmailAndPassword(
+                                                  email: user.text.trim(),
+                                                  password: pass.text.trim(),
+                                                );
 
-                                      // Save login info locally
-                                      PlayerLogin().setSharedPrefData({
-                                        "email": user.text.trim(),
-                                        "isUserLoggedIn": true,
-                                        "userId": currentUserId,
-                                        "login":
+                                        final userObj =
+                                            _firebaseAuthObj.currentUser;
+                                        if (userObj == null) {
+                                          Snackbarcls.showSnackBar(
+                                            context,
+                                            "Login failed. Try again.",
+                                            bgcolor: Colors.red,
+                                          );
+                                          return;
+                                        }
+
+                                        final String currentUserId =
+                                            userObj.uid;
+                                        // final String currentUserName =
+                                        //     userObj.displayName ??
+                                        //     (_selectedLogin == 0
+                                        //         ? "Player"
+                                        //         : "Coach");
+
+                                        // Save login info locally
+                                        PlayerLogin().setSharedPrefData({
+                                          "email": user.text.trim(),
+                                          "isUserLoggedIn": true,
+                                          "userId": currentUserId,
+                                          "login":
+                                              _selectedLogin == 0
+                                                  ? "player"
+                                                  : "coach",
+                                        });
+
+                                        Snackbarcls.showSnackBar(
+                                          context,
+                                          "Login Successfully",
+                                        );
+
+                                        user.clear();
+                                        pass.clear();
+
+                                        // Choose destination
+                                        Widget nextScreen =
                                             _selectedLogin == 0
-                                                ? "player"
-                                                : "coach",
-                                      });
+                                                ? NavigationBarExample()
+                                                : CoachBottomnavigationbar();
 
-                                      Snackbarcls.showSnackBar(
-                                        context,
-                                        "Login Successfully",
-                                      );
+                                        Navigator.pushReplacement(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => nextScreen,
+                                            // CallListenerWrapper(
+                                            //   currentUserId: currentUserId,
+                                            //   currentUserName:
+                                            //       currentUserName,
+                                            //   child: nextScreen,
+                                            // ),
+                                          ),
+                                        );
+                                      } on FirebaseAuthException catch (error) {
+                                        Snackbarcls.showSnackBar(
+                                          context,
+                                          error.message ?? "Error Occurred",
+                                          bgcolor: Colors.red,
+                                        );
+                                      } catch (e) {
+                                        Snackbarcls.showSnackBar(
+                                          context,
+                                          "Something went wrong",
+                                          bgcolor: Colors.red,
+                                        );
+                                      }
+                                    },
 
-                                      user.clear();
-                                      pass.clear();
-
-                                      // Choose destination
-                                      Widget nextScreen =
-                                          _selectedLogin == 0
-                                              ? NavigationBarExample()
-                                              : CoachBottomnavigationbar();
-
-                                      Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => nextScreen,
-                                          // CallListenerWrapper(
-                                          //   currentUserId: currentUserId,
-                                          //   currentUserName:
-                                          //       currentUserName,
-                                          //   child: nextScreen,
-                                          // ),
-                                        ),
-                                      );
-                                    } on FirebaseAuthException catch (error) {
-                                      Snackbarcls.showSnackBar(
-                                        context,
-                                        error.message ?? "Error Occurred",
-                                        bgcolor: Colors.red,
-                                      );
-                                    } catch (e) {
-                                      Snackbarcls.showSnackBar(
-                                        context,
-                                        "Something went wrong",
-                                        bgcolor: Colors.red,
-                                      );
-                                    }
-                                  },
-
-                                  child: Text(
-                                    _selectedLogin == 0
-                                        ? "Login as Player"
-                                        : "Login as Coach",
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
+                                    child: Text(
+                                      _selectedLogin == 0
+                                          ? "Login as Player"
+                                          : "Login as Coach",
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          const SizedBox(height: 10),
+                            const SizedBox(height: 10),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Don't have an Account?",
-                                style: GoogleFonts.quicksand(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  _selectedLogin == 0
-                                      ? Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => const SignupScreen(),
-                                        ),
-                                      )
-                                      : Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) =>
-                                                  const Coach_SignupScreen(),
-                                        ),
-                                      );
-                                },
-                                child: Text(
-                                  "Sign up",
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Don't have an Account?",
                                   style: GoogleFonts.quicksand(
-                                    fontSize: 17,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                                TextButton(
+                                  onPressed: () {
+                                    _selectedLogin == 0
+                                        ? Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) =>
+                                                    const SignupScreen(),
+                                          ),
+                                        )
+                                        : Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) =>
+                                                    const Coach_SignupScreen(),
+                                          ),
+                                        );
+                                  },
+                                  child: Text(
+                                    "Sign up",
+                                    style: GoogleFonts.quicksand(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

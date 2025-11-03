@@ -3,115 +3,42 @@ import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:teatapp/view/Additional/video_call_screen.dart';
+import 'package:teatapp/view/Athelete/chat.dart';
 
-// Your ChatService class (no changes needed)
-class ChatService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  // --- Mandatory Global Variable ---
-  final String _appId = 'flutterapp-fca85';
-  // --- End Mandatory Variable ---
+// --- WIDGET RENAMED AND CONVERTED TO STATEFUL ---
+class FeedbackTab extends StatefulWidget {
+  final Map<String, dynamic> data_map;
 
-  /// Generates a consistent chat room ID for two users.
-  String getChatRoomId(String uid1, String uid2) {
-    if (uid1.compareTo(uid2) < 0) {
-      return '${uid1}_${uid2}';
-    } else {
-      return '${uid2}_${uid1}';
-    }
-  }
+  const FeedbackTab({super.key, required this.data_map});
 
-  /// Fetches all users as a Stream (except the current user).
-  /// Use this in a StreamBuilder in your UI.
-  Stream<QuerySnapshot> getUsersStream(String currentUserId) {
-    final usersColPath = '/artifacts/$_appId/public/data/users';
-
-    // We fetch all and filter on the client, or use Firestore queries if more specific
-    return _firestore
-        .collection(usersColPath)
-        .where('uid', isNotEqualTo: currentUserId) // Filter out current user
-        .snapshots();
-  }
-
-  /// Sends a new message to the selected chat room.
-  Future<void> sendMessage(
-    String text,
-    String currentUserId,
-    String selectedUserId,
-  ) async {
-    if (text.trim().isEmpty) {
-      return;
-    }
-
-    // 1. Get the deterministic chat room ID
-    final chatRoomId = getChatRoomId(currentUserId, selectedUserId);
-
-    // 2. Define paths
-    final chatRoomDocRef = _firestore.doc(
-      '/artifacts/$_appId/public/data/chats/$chatRoomId',
-    );
-    final messagesColRef = _firestore.collection(
-      '/artifacts/$_appId/public/data/chats/$chatRoomId/messages',
-    );
-
-    // 3. Create the message data
-    final messageData = {
-      'text': text,
-      'senderId': currentUserId,
-      'timestamp': FieldValue.serverTimestamp(), // Use server's time
-    };
-
-    try {
-      // 4. Add the new message to the 'messages' subcollection
-      await messagesColRef.add(messageData);
-
-      // 5. Update the main chat room document with the last message
-      await chatRoomDocRef.set(
-        {
-          'users': [currentUserId, selectedUserId],
-          'lastMessage': text,
-          'lastMessageTimestamp': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      ); // 'merge: true' creates the doc if it doesn't exist
-    } catch (e) {
-      print("Error sending message: $e");
-    }
-  }
-
-  /// Subscribes to messages for a specific chat room.
-  /// Use this in a StreamBuilder in your UI.
-  Stream<QuerySnapshot> getMessagesStream(
-    String currentUserId,
-    String selectedUserId,
-  ) {
-    final chatRoomId = getChatRoomId(currentUserId, selectedUserId);
-    final messagesColPath =
-        '/artifacts/$_appId/public/data/chats/$chatRoomId/messages';
-
-    return _firestore
-        .collection(messagesColPath)
-        .orderBy('timestamp') // We can use orderBy here
-        .snapshots();
-  }
+  @override
+  State<FeedbackTab> createState() => _FeedbackTabState();
 }
 
-// --- CORRECTED WIDGET ---
-class FeedbackTab extends StatelessWidget {
+class _FeedbackTabState extends State<FeedbackTab> {
+  // --- Controllers and Services moved to State class ---
   final ChatService _chatService = ChatService();
   final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  Map<String, dynamic> data_map;
-  FeedbackTab({super.key, required this.data_map});
+  // --- ADDED: dispose() method to prevent memory leaks ---
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _sendMessage() {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+    final selectedUserId = widget.data_map["id"] ?? "";
 
-    final selectedUserId = data_map["id"] ?? "";
-
-    if (currentUserId.isEmpty || selectedUserId.isEmpty) {
+    if (currentUserId.isEmpty ||
+        selectedUserId.isEmpty ||
+        _messageController.text.trim().isEmpty) {
       return;
     }
 
@@ -121,142 +48,219 @@ class FeedbackTab extends StatelessWidget {
       selectedUserId,
     );
     _messageController.clear();
+
+    // Auto-scroll to bottom
+    _scrollController.animateTo(
+      0.0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
-  String getChatRoomId(String uid1, String uid2) {
-    if (uid1.compareTo(uid2) < 0) {
-      return '${uid1}_${uid2}';
-    } else {
-      return '${uid2}_${uid1}';
-    }
-  }
+  // --- ADDED: Dedicated video call function ---
+  void _startVideoCall(String currentUserId, String currentUserName) {
+    log("video call");
+    final selectedUserId = widget.data_map["id"] ?? "";
+    if (currentUserId.isEmpty || selectedUserId.isEmpty) return;
 
-  @override
-  Widget build(BuildContext context) {
-    // Get IDs safely
-
-    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
-    final selectedUserId = data_map["id"] ?? "";
-    final selectedUserName =
-        data_map["Name"]?.toString() ?? "User"; // For AppBar
-
-    return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Row(
-              children: [
-                Center(
-                  child: Text(
-                    'Chat with $selectedUserName',
-                    style: GoogleFonts.quicksand(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Spacer(),
-                ElevatedButton(
-                  onPressed: () {
-                    log("video call");
-                    VideoCallScreen(
-                      chatRoomId: getChatRoomId(
-                        FirebaseAuth.instance.currentUser!.uid,
-                        data_map["id"],
-                      ),
-                      currentUserId: FirebaseAuth.instance.currentUser!.uid,
-                      selectedUserId: data_map["id"],
-                      currentUserName:
-                          FirebaseAuth.instance.currentUser!.displayName!,
-                    );
-                  },
-                  child: Icon(Icons.videocam, size: 25, color: Colors.blue),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              // FIX 3: Use the safe IDs in the stream
-              stream: _chatService.getMessagesStream(
+    // --- CRITICAL FIX: Use Navigator.push to navigate ---
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => VideoCallScreen(
+              // Use the ChatService's method
+              chatRoomId: _chatService.getChatRoomId(
                 currentUserId,
                 selectedUserId,
               ),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
-                }
-                if (!snapshot.hasData) {
-                  return Center(child: CircularProgressIndicator());
-                }
-
-                final messages = snapshot.data!.docs;
-
-                return ListView.builder(
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final msg = messages[index].data() as Map<String, dynamic>;
-
-                    // FIX 4: Correct logic for 'isMe'
-                    final isMe = msg['senderId'] == currentUserId;
-
-                    // This is a very basic message bubble
-                    return Align(
-                      alignment:
-                          isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: EdgeInsets.all(8),
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isMe ? Colors.blue : Colors.grey[300],
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          msg['text'] ?? '', // Add fallback for text
-                          style: TextStyle(
-                            color: isMe ? Colors.white : Colors.black,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+              currentUserId: currentUserId,
+              selectedUserId: selectedUserId,
+              currentUserName: currentUserName,
             ),
-          ),
-          // Message Input Row
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: InputDecoration(hintText: 'Enter message...'),
-                  ),
-                ),
-                IconButton(icon: Icon(Icons.send), onPressed: _sendMessage),
-              ],
-            ),
-          ),
+      ),
+    );
+  }
+
+  // --- REMOVED: Redundant getChatRoomId method ---
+
+  @override
+  Widget build(BuildContext context) {
+    // Get IDs safely once
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+    // --- CRITICAL FIX: Get current user name safely ---
+    final currentUserName =
+        FirebaseAuth.instance.currentUser?.displayName ?? "You";
+    final selectedUserId = widget.data_map["id"] ?? "";
+    final selectedUserName =
+        widget.data_map["Name"]?.toString() ?? "User"; // For AppBar
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5FF),
+      // --- ENHANCEMENT: Replaced Padding/Row with a real AppBar ---
+      appBar: _buildAppBar(selectedUserName, currentUserId, currentUserName),
+      body: Column(
+        children: [
+          Expanded(child: _buildMessageList(currentUserId, selectedUserId)),
+          // --- ENHANCEMENT: Added modern message input area ---
+          _buildMessageInputArea(),
         ],
       ),
     );
   }
 
-  // This method is unused by your chat UI, but is valid Dart code.
-  BarChartGroupData _makeGroupData(int x, double y) {
-    return BarChartGroupData(
-      x: x,
-      barRods: [
-        BarChartRodData(
-          toY: y,
-          color: Colors.purple,
-          width: 22,
-          borderRadius: BorderRadius.circular(6),
+  /// Builds the AppBar
+  PreferredSizeWidget _buildAppBar(
+    String title,
+    String currentUserId,
+    String currentUserName,
+  ) {
+    return AppBar(
+      elevation: 1,
+      backgroundColor: Colors.white,
+      foregroundColor: Colors.black, // Back arrow color
+      title: Text(
+        title,
+        style: GoogleFonts.quicksand(
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () => _startVideoCall(currentUserId, currentUserName),
+          icon: const Icon(Icons.videocam_outlined, color: Colors.deepPurple),
         ),
       ],
     );
   }
+
+  /// Builds the scrollable list of messages
+  Widget _buildMessageList(String currentUserId, String selectedUserId) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _chatService.getMessagesStream(currentUserId, selectedUserId),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final messages = snapshot.data!.docs;
+        if (messages.isEmpty) {
+          return Center(
+            child: Text(
+              "Say hi! 👋",
+              style: GoogleFonts.quicksand(fontSize: 18, color: Colors.grey),
+            ),
+          );
+        }
+
+        return ListView.builder(
+          controller: _scrollController,
+          // --- ENHANCEMENT: Reverse list to show new messages at bottom ---
+          reverse: true,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          itemCount: messages.length,
+          itemBuilder: (context, index) {
+            final msg = messages[index].data() as Map<String, dynamic>;
+            final isMe = msg['senderId'] == currentUserId;
+            return _buildMessageItem(msg, isMe);
+          },
+        );
+      },
+    );
+  }
+
+  /// Builds a single styled message bubble
+  Widget _buildMessageItem(Map<String, dynamic> msg, bool isMe) {
+    return Container(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.7,
+        ),
+        decoration: BoxDecoration(
+          color: isMe ? Colors.deepPurple : Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
+            bottomLeft: Radius.circular(isMe ? 16 : 0),
+            bottomRight: Radius.circular(isMe ? 0 : 16),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              spreadRadius: 1,
+              blurRadius: 3,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(
+          msg['text'] ?? '',
+          style: GoogleFonts.quicksand(
+            color: isMe ? Colors.white : Colors.black87,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds the text input field at the bottom
+  Widget _buildMessageInputArea() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 10.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.3),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: const Offset(0, -3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: TextField(
+                  controller: _messageController,
+                  decoration: InputDecoration(
+                    hintText: 'Type a message...',
+                    hintStyle: GoogleFonts.quicksand(color: Colors.grey[600]),
+                    border: InputBorder.none,
+                  ),
+                  onSubmitted: (_) => _sendMessage(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FloatingActionButton(
+              onPressed: _sendMessage,
+              mini: true,
+              backgroundColor: Colors.deepPurple,
+              elevation: 0,
+              child: const Icon(Icons.send, color: Colors.white, size: 20),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- REMOVED: Unused _makeGroupData method ---
 }

@@ -108,6 +108,7 @@ class CoachDashboard extends StatefulWidget {
                 selectedUserId: selectedUserId,
                 currentUserId: currentUserId,
                 data: coach[0],
+                currentUserName: coach[0]["Name"],
               );
             },
           ),

@@ -5,6 +5,7 @@ import 'package:teatapp/Controller/Player_login.dart';
 import 'package:teatapp/view/Additional/Example%20Global%20Listener.dart';
 import 'package:teatapp/view/Additional/snackbar.dart';
 import 'package:teatapp/view/Admin/BottomNavigation_Admin.dart';
+import 'package:teatapp/view/Athelete/Aboutus.dart';
 import 'package:teatapp/view/Athelete/BottomNavigation.dart';
 import 'package:teatapp/view/Athelete/SignUp.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -534,6 +535,23 @@ class _LoginscreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ],
+                            ),
+                            SizedBox(height: 5),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const AboutUs(),
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                "About Us",
+                                style: GoogleFonts.quicksand(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ],
                         ),

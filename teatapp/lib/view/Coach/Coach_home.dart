@@ -232,7 +232,7 @@ class _CoachHomeState extends State<CoachHome> with TickerProviderStateMixin {
                 child: _buildShimmerCard(
                   icon: Icons.people_alt_rounded,
                   label: "Active Players",
-                  value: "${speed.toStringAsFixed(1)} km/h",
+                  value: "${speed.toStringAsFixed(1)}",
                   color: cardColorsList[0],
                 ),
               ),

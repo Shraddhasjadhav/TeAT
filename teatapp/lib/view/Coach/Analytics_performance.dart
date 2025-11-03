@@ -241,12 +241,12 @@ class _CoachHomeState extends State<AnalyticsPerformance>
               children: [
                 Row(
                   children: [
-                    Icon(Icons.arrow_back, size: 30),
-                    SizedBox(width: 20),
+                    Icon(Icons.arrow_back, size: 20),
+                    SizedBox(width: 15),
                     Text(
                       "Report & Analytics",
                       style: GoogleFonts.quicksand(
-                        fontSize: 30,
+                        fontSize: 25,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -256,7 +256,7 @@ class _CoachHomeState extends State<AnalyticsPerformance>
               ],
             ),
             const CircleAvatar(
-              radius: 26,
+              radius: 10,
               backgroundColor: Colors.white30,
               child: Icon(Icons.sports_soccer, color: Colors.white, size: 28),
             ),
@@ -435,8 +435,8 @@ class _CoachHomeState extends State<AnalyticsPerformance>
             curve: Curves.elasticOut,
           ),
           child: Container(
-            width: 370,
-            height: 250,
+            width: 400,
+            height: 300,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),

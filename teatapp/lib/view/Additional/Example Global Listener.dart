@@ -3,20 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:teatapp/view/Additional/Incoming%20Call%20Screen%20UI.dart';
 import 'package:teatapp/view/Additional/video_call_screen.dart';
 
-// import 'package:firebase_auth/firebase_auth.dart';
-
-// You will need to import your app's screens
-// import 'package:teatapp/view/Athelete/BottomNavigation.dart';
-// import 'package:teatapp/view/Athelete/splash.dart';
-
-// ===================================================================
-// NEW WIDGET: CallListenerWrapper
-// ===================================================================
-///
-/// This is the *correct* widget to use.
-/// You should wrap your main logged-in screen (like BottomNavigation)
-/// with this widget. It will listen for calls in the background.
-///
 class CallListenerWrapper extends StatefulWidget {
   final Widget child;
   final String currentUserId;

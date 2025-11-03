@@ -258,11 +258,8 @@ class _PlayerState extends State<Player> {
                         height: 100,
                         fit: BoxFit.cover,
                         errorBuilder:
-                            (context, error, stackTrace) => const Icon(
-                              Icons.person_outline,
-                              color: Colors.purple,
-                              size: 100,
-                            ),
+                            (context, error, stackTrace) =>
+                                Image.asset("assets/Images/download.png"),
                       )
                       : const Icon(
                         Icons.person_outline,

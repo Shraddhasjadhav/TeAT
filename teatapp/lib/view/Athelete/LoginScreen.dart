@@ -421,11 +421,11 @@ class _LoginscreenState extends State<LoginScreen>
 
                                         final String currentUserId =
                                             userObj.uid;
-                                        // final String currentUserName =
-                                        //     userObj.displayName ??
-                                        //     (_selectedLogin == 0
-                                        //         ? "Player"
-                                        //         : "Coach");
+                                        final String currentUserName =
+                                            userObj.displayName ??
+                                            (_selectedLogin == 0
+                                                ? "Player"
+                                                : "Coach");
 
                                         // Save login info locally
                                         PlayerLogin().setSharedPrefData({
@@ -455,13 +455,15 @@ class _LoginscreenState extends State<LoginScreen>
                                         Navigator.pushReplacement(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => nextScreen,
-                                            // CallListenerWrapper(
-                                            //   currentUserId: currentUserId,
-                                            //   currentUserName:
-                                            //       currentUserName,
-                                            //   child: nextScreen,
-                                            // ),
+                                            builder:
+                                                (context) =>
+                                                    CallListenerWrapper(
+                                                      currentUserId:
+                                                          currentUserId,
+                                                      currentUserName:
+                                                          currentUserName,
+                                                      child: nextScreen,
+                                                    ),
                                           ),
                                         );
                                       } on FirebaseAuthException catch (error) {

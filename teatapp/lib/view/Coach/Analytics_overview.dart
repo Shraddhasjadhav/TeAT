@@ -131,19 +131,18 @@ class _CoachHomeState extends State<AnalyticsOverview>
                 ),
               ),
 
-              FadeTransition(
-                opacity: _fadeAnim,
-                child: ScaleTransition(
-                  scale: _scaleAnim,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: MediaQuery.of(context).padding.top + 20,
-                      left: 20,
-                      right: 20,
-                      bottom: 90,
-                    ),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
+              SingleChildScrollView(
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: ScaleTransition(
+                    scale: _scaleAnim,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: MediaQuery.of(context).padding.top + 20,
+                        left: 20,
+                        right: 20,
+                        bottom: 90,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -198,7 +197,7 @@ class _CoachHomeState extends State<AnalyticsOverview>
               child: Text("Overview"),
             ),
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 100),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
@@ -217,16 +216,6 @@ class _CoachHomeState extends State<AnalyticsOverview>
             },
             child: Text("Performance"),
           ),
-          const SizedBox(width: 20),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.grey,
-              shadowColor: Colors.transparent,
-              foregroundColor: Colors.black,
-            ),
-            onPressed: () {},
-            child: Text("Comparison"),
-          ),
         ],
       ),
     );
@@ -244,7 +233,7 @@ class _CoachHomeState extends State<AnalyticsOverview>
               children: [
                 Row(
                   children: [
-                    Icon(Icons.arrow_back, size: 30),
+                    Icon(Icons.arrow_back, size: 20),
                     SizedBox(width: 20),
                     Text(
                       "Report & Analytics",
@@ -378,7 +367,7 @@ class _CoachHomeState extends State<AnalyticsOverview>
     return AnimatedContainer(
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeOutBack,
-      height: 140,
+      height: 180,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),

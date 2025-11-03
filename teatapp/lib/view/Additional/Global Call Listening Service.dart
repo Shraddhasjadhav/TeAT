@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart'; // Make sure this is imported
 
-// --- Mandatory Global Variable ---
+// --- 1. The constant variable ---
 const String _appId = 'flutterapp-fca85';
-// --- End Mandatory Variable ---
 
 /// Represents an incoming call.
 class IncomingCall {
@@ -26,28 +26,43 @@ class IncomingCall {
   }
 }
 
-/// This service class provides a global stream
-/// to listen for incoming calls.
+// --- 2. The fully corrected CallService class ---
 class CallService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Gets the path to the user's personal "incoming call" document.
   DocumentReference _getIncomingCallDoc(String userId) {
-    return _firestore.doc(
-      '/artifacts/$_appId/public/data/users/$userId/incoming_call',
-    );
+    //
+    // ⭐️ THIS IS THE FIX ⭐️
+    // It builds a valid 8-segment path to a DOCUMENT.
+    //
+    return _firestore
+        .collection('artifacts')
+        .doc(_appId)
+        .collection('public')
+        .doc('data')
+        .collection('users')
+        .doc(userId)
+        .collection('call_status') // ⬅️ This segment was missing
+        .doc('incoming_call'); // ⬅️ This is the document
   }
 
   /// (CALLEE) Listens for a call.
-  /// You should start this listener when the user logs in.
   Stream<IncomingCall?> listenForIncomingCalls(String currentUserId) {
+    //
+    // ⭐️ SAFETY CHECK ⭐️
+    // This stops the error if the userId is empty.
+    //
+    if (currentUserId.isEmpty) {
+      return Stream.value(null);
+    }
+
+    // This call is now safe
     return _getIncomingCallDoc(currentUserId).snapshots().map((snapshot) {
       if (snapshot.exists && snapshot.data() != null) {
-        // A call is ringing!
         return IncomingCall.fromMap(snapshot.data() as Map<String, dynamic>);
       }
-      // No call.
-      return null;
+      return null; // No call
     });
   }
 
@@ -58,6 +73,7 @@ class CallService {
     required String callerName,
     required String chatRoomId,
   }) async {
+    // This now works because the path is correct
     await _getIncomingCallDoc(calleeId).set({
       'callerId': callerId,
       'callerName': callerName,
@@ -65,9 +81,16 @@ class CallService {
     });
   }
 
-  /// (CALLEE) Deletes the "ring" document when the call is
-  /// accepted or declined.
+  /// (CALLEE) Deletes the "ring" document.
   Future<void> endCall(String currentUserId) async {
+    // This now works because the path is correct
     await _getIncomingCallDoc(currentUserId).delete().catchError((_) {});
   }
 }
+
+// ---
+//
+// Your other classes in this file (like IncomingCallScreen)
+// should remain below this.
+//
+// ---

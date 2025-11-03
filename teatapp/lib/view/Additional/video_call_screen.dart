@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// --- Mandatory Global Variable (Same as your chat logic) ---
+// --- Mandatory Global Variable ---
 const String _appId = 'flutterapp-fca85';
 // --- End Mandatory Variable ---
 
@@ -40,10 +40,7 @@ class CallService {
 
   /// Gets the path to the user's personal "incoming call" document.
   DocumentReference _getIncomingCallDoc(String userId) {
-    //
-    // ⭐️ THIS IS THE FIX ⭐️
-    // It builds a valid 8-segment (even) path to a DOCUMENT.
-    //
+    // This is the 8-segment document path
     return _firestore
         .collection('artifacts')
         .doc(_appId)
@@ -51,26 +48,20 @@ class CallService {
         .doc('data')
         .collection('users')
         .doc(userId)
-        .collection('call_status') // ⬅️ This segment was missing
-        .doc('incoming_call'); // ⬅️ This is the document
+        .collection('call_status')
+        .doc('incoming_call');
   }
 
   /// (CALLEE) Listens for a call.
   Stream<IncomingCall?> listenForIncomingCalls(String currentUserId) {
-    //
-    // ⭐️ SAFETY CHECK ⭐️
-    // This stops the error if the userId is empty.
-    //
     if (currentUserId.isEmpty) {
       return Stream.value(null);
     }
-
-    // This call is now safe
     return _getIncomingCallDoc(currentUserId).snapshots().map((snapshot) {
       if (snapshot.exists && snapshot.data() != null) {
         return IncomingCall.fromMap(snapshot.data() as Map<String, dynamic>);
       }
-      return null; // No call
+      return null;
     });
   }
 
@@ -81,7 +72,6 @@ class CallService {
     required String callerName,
     required String chatRoomId,
   }) async {
-    // This now works because the path is correct
     await _getIncomingCallDoc(calleeId).set({
       'callerId': callerId,
       'callerName': callerName,
@@ -91,36 +81,29 @@ class CallService {
 
   /// (CALLEE) Deletes the "ring" document.
   Future<void> endCall(String currentUserId) async {
-    // This now works because the path is correct
     await _getIncomingCallDoc(currentUserId).delete().catchError((_) {});
   }
 }
 
 // ===================================================================
-// END OF CORRECTED CLASSES
+// ⭐️ CORRECTED SignalingService CLASS ⭐️
 // ===================================================================
 
-/// This service class encapsulates all the WebRTC and Firebase
-/// signaling logic, keeping your UI widgets clean.
 class SignalingService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // WebRTC-specific objects
   RTCPeerConnection? _peerConnection;
   MediaStream? _localStream;
   MediaStream? _remoteStream;
 
-  // Track the current call state
   String? _currentChatRoomId;
   bool _isCallCreator = false;
 
-  // Stream subscriptions to manage Firebase listeners
   StreamSubscription? _offerSubscription;
   StreamSubscription? _answerSubscription;
   StreamSubscription? _iceCandidateSubscriptionCaller;
   StreamSubscription? _iceCandidateSubscriptionCallee;
 
-  // STUN server configuration
   final Map<String, dynamic> _iceConfig = {
     'iceServers': [
       {'urls': 'stun:stun.l.google.com:19302'},
@@ -128,27 +111,23 @@ class SignalingService {
   };
 
   /// Helper to get the path for all call-related signals.
+  /// This path is 7 segments (ODD) - it points to a COLLECTION.
   String _getCallRoomPath(String chatRoomId) {
     return '/artifacts/$_appId/public/data/chats/$chatRoomId/call_signals';
   }
 
-  /// 1. Initialize the WebRTC connection
   Future<void> _initializePeerConnection() async {
-    // 1a. Get local video/audio stream
     _localStream = await navigator.mediaDevices.getUserMedia({
       'audio': true,
       'video': {'facingMode': 'user'},
     });
 
-    // 1b. Create the peer connection object
     _peerConnection = await createPeerConnection(_iceConfig, {});
 
-    // 1c. Add local tracks to the connection
     _localStream!.getTracks().forEach((track) {
       _peerConnection!.addTrack(track, _localStream!);
     });
 
-    // 1d. Set up listeners for connection events
     _peerConnection!.onIceCandidate = (RTCIceCandidate candidate) {
       _sendIceCandidate(candidate);
     };
@@ -158,16 +137,15 @@ class SignalingService {
     };
   }
 
-  /// 2. (CALLER) Create and send a video call offer
   Future<void> createOffer(
     String chatRoomId,
     Function(MediaStream) onLocalStream,
   ) async {
     _currentChatRoomId = chatRoomId;
-    _isCallCreator = true; // We are the caller
+    _isCallCreator = true;
 
     await _initializePeerConnection();
-    onLocalStream(_localStream!); // Show local video on UI
+    onLocalStream(_localStream!);
 
     _listenForAnswer();
     _listenForIceCandidates('callee');
@@ -175,15 +153,16 @@ class SignalingService {
     RTCSessionDescription offer = await _peerConnection!.createOffer();
     await _peerConnection!.setLocalDescription(offer);
 
+    // This path is 8 segments (EVEN) - a DOCUMENT. This is correct.
     final offerDoc = _firestore.doc('${_getCallRoomPath(chatRoomId)}/offer');
     await offerDoc.set({'type': 'offer', 'sdp': offer.sdp});
   }
 
-  /// 3. (CALLEE) Listen for an incoming offer
   Stream<String?> listenForOffer(String chatRoomId) {
     _currentChatRoomId = chatRoomId;
-    _isCallCreator = false; // We are the callee
+    _isCallCreator = false;
 
+    // This path is 8 segments (EVEN) - a DOCUMENT. This is correct.
     final offerDocPath = '${_getCallRoomPath(chatRoomId)}/offer';
 
     return _firestore.doc(offerDocPath).snapshots().map((snapshot) {
@@ -194,13 +173,12 @@ class SignalingService {
     });
   }
 
-  /// 4. (CALLEE) Create and send an answer
   Future<void> createAnswer(
     String offerSdp,
     Function(MediaStream) onLocalStream,
   ) async {
     await _initializePeerConnection();
-    onLocalStream(_localStream!); // Show local video on UI
+    onLocalStream(_localStream!);
 
     _listenForIceCandidates('caller');
 
@@ -211,14 +189,15 @@ class SignalingService {
     RTCSessionDescription answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
 
+    // This path is 8 segments (EVEN) - a DOCUMENT. This is correct.
     final answerDoc = _firestore.doc(
       '${_getCallRoomPath(_currentChatRoomId!)}/answer',
     );
     await answerDoc.set({'type': 'answer', 'sdp': answer.sdp});
   }
 
-  /// 5. (CALLER) Listen for the callee's answer
   void _listenForAnswer() {
+    // This path is 8 segments (EVEN) - a DOCUMENT. This is correct.
     final answerDocPath = '${_getCallRoomPath(_currentChatRoomId!)}/answer';
     _answerSubscription = _firestore.doc(answerDocPath).snapshots().listen((
       snapshot,
@@ -232,21 +211,28 @@ class SignalingService {
     });
   }
 
-  /// 6. (BOTH) Send a single ICE candidate to Firebase
   void _sendIceCandidate(RTCIceCandidate candidate) {
     if (_currentChatRoomId == null) return;
 
     String userType = _isCallCreator ? 'caller' : 'callee';
+
+    //
+    // ⭐️ FIX: Added '/ice_data/' to the path.
+    // This path is now 9 segments (ODD) - a COLLECTION. This is correct.
+    //
     final iceColPath =
-        '${_getCallRoomPath(_currentChatRoomId!)}/${userType}_ice';
+        '${_getCallRoomPath(_currentChatRoomId!)}/ice_data/${userType}_ice';
 
     _firestore.collection(iceColPath).add(candidate.toMap());
   }
 
-  /// 7. (BOTH) Listen for ICE candidates from the other user
   void _listenForIceCandidates(String otherUserType) {
+    //
+    // ⭐️ FIX: Added '/ice_data/' to the path.
+    // This path is now 9 segments (ODD) - a COLLECTION. This is correct.
+    //
     final iceColPath =
-        '${_getCallRoomPath(_currentChatRoomId!)}/${otherUserType}_ice';
+        '${_getCallRoomPath(_currentChatRoomId!)}/ice_data/${otherUserType}_ice';
 
     final sub = _firestore.collection(iceColPath).snapshots().listen((
       snapshot,
@@ -272,7 +258,6 @@ class SignalingService {
     }
   }
 
-  /// 8. (BOTH) Hang up the call and clean up resources
   Future<void> hangUp(Function() onCallEnded) async {
     _localStream?.getTracks().forEach((track) => track.stop());
     _localStream?.dispose();
@@ -294,35 +279,48 @@ class SignalingService {
       await _firestore.doc('$callRoomPath/offer').delete().catchError((_) {});
       await _firestore.doc('$callRoomPath/answer').delete().catchError((_) {});
 
+      // ⭐️ FIX: Clean up the correct ICE candidate paths
       final callerIce =
-          await _firestore.collection('$callRoomPath/caller_ice').get();
+          await _firestore
+              .collection('$callRoomPath/ice_data/caller_ice')
+              .get();
       for (var doc in callerIce.docs) {
         await doc.reference.delete();
       }
       final calleeIce =
-          await _firestore.collection('$callRoomPath/callee_ice').get();
+          await _firestore
+              .collection('$callRoomPath/ice_data/callee_ice')
+              .get();
       for (var doc in calleeIce.docs) {
         await doc.reference.delete();
       }
+      // Clean up the parent doc for the ICE collections
+      await _firestore
+          .doc('$callRoomPath/ice_data')
+          .delete()
+          .catchError((_) {});
     }
     _currentChatRoomId = null;
     onCallEnded();
   }
 }
 
-/// --- EXAMPLE UI WIDGET ---
+// ===================================================================
+// Your UI WIDGET (No changes needed)
+// ===================================================================
+
 class VideoCallScreen extends StatefulWidget {
   final String chatRoomId;
   final String currentUserId;
   final String selectedUserId;
-  final String currentUserName; // <-- ADD THIS
+  final String currentUserName;
 
   const VideoCallScreen({
     Key? key,
     required this.chatRoomId,
     required this.currentUserId,
     required this.selectedUserId,
-    required this.currentUserName, // <-- ADD THIS
+    required this.currentUserName,
   }) : super(key: key);
 
   @override
@@ -331,7 +329,7 @@ class VideoCallScreen extends StatefulWidget {
 
 class _VideoCallScreenState extends State<VideoCallScreen> {
   final SignalingService _signaling = SignalingService();
-  final CallService _callService = CallService(); // <-- ADD THIS
+  final CallService _callService = CallService();
 
   final RTCVideoRenderer _localRenderer = RTCVideoRenderer();
   final RTCVideoRenderer _remoteRenderer = RTCVideoRenderer();
@@ -347,19 +345,14 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
     _localRenderer.initialize();
     _remoteRenderer.initialize();
 
-    // Start listening for the "offer" in the chat room
-    // This is how we know to "accept" the call
     _offerListener = _signaling.listenForOffer(widget.chatRoomId).listen((
       offer,
     ) {
       if (offer != null && !_inCall) {
-        // If we are here, it means we "accepted" from the
-        // IncomingCallScreen, and the offer is ready.
         setState(() {
-          _isRinging = true; // Use this to show "connecting"
+          _isRinging = true;
           _offerSdp = offer;
         });
-        // Automatically accept the call
         _acceptCall();
       }
     });
@@ -371,9 +364,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
     _localRenderer.dispose();
     _remoteRenderer.dispose();
     _signaling.hangUp(() {});
-    _callService.endCall(
-      widget.currentUserId,
-    ); // Clean up call doc just in case
+    _callService.endCall(widget.currentUserId);
     super.dispose();
   }
 
@@ -385,26 +376,21 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
       _localRenderer.srcObject = null;
       _remoteRenderer.srcObject = null;
     });
-    // After hanging up, close the screen
     if (Navigator.canPop(context)) {
       Navigator.pop(context);
     }
   }
 
-  // --- UI Action Methods ---
   void _makeCall() {
     setState(() => _inCall = true);
 
-    // 1. (NEW) Place the call using the CallService
-    // This creates the "ring" document for the other user
     _callService.placeCall(
       calleeId: widget.selectedUserId,
       callerId: widget.currentUserId,
-      callerName: widget.currentUserName, // Pass your name
+      callerName: widget.currentUserName,
       chatRoomId: widget.chatRoomId,
     );
 
-    // 2. (EXISTING) Create the offer in the chat room
     _signaling.createOffer(widget.chatRoomId, (MediaStream stream) {
       setState(() => _localRenderer.srcObject = stream);
       _listenForRemoteStream();
@@ -413,7 +399,6 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
 
   void _acceptCall() {
     if (_offerSdp == null) {
-      // This shouldn't happen if logic is correct
       return;
     }
     setState(() {
@@ -427,9 +412,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
   }
 
   void _hangUp() {
-    // End the call for both users
     _signaling.hangUp(_onCallEnded);
-    // Delete the "ring" document for the other user
     _callService.endCall(widget.selectedUserId);
   }
 
@@ -500,7 +483,6 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
   }
 
   Widget _buildControls() {
-    // If we are in a call, only show hangup
     if (_inCall) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -513,22 +495,14 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
           ),
         ],
       );
-    }
-    // If we are not in a call and not ringing, we are the caller.
-    // We show the "make call" button.
-    else if (!_inCall && !_isRinging) {
-      // This button will only be visible for a moment
-      // before the call starts connecting
+    } else if (!_inCall && !_isRinging) {
       return FloatingActionButton(
         heroTag: 'call',
         onPressed: _makeCall,
         backgroundColor: Colors.green,
         child: Icon(Icons.video_call),
       );
-    }
-    // If we are ringing (i.e., we accepted and are connecting),
-    // show the hangup button.
-    else if (_isRinging) {
+    } else if (_isRinging) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -541,7 +515,6 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
         ],
       );
     }
-    // Default case, should not be reached
     return Container();
   }
 }

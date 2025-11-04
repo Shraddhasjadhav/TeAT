@@ -272,6 +272,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
                   available: coaches[index]["available"] ?? "Not Available",
                   email: coach["Email"] ?? "Not Available",
                   id: coach["id"] ?? "Not Available",
+                  image: coach["id"] ?? "assets/Images/download.png",
                 ),
 
             const SizedBox(height: 30),
@@ -293,6 +294,7 @@ class _FindCoachScreenState extends State<FindCoachScreen> {
     required bool available,
     required String email,
     required String id,
+    required String image,
   }) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

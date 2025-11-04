@@ -65,7 +65,7 @@ class _CoachHomeState extends State<CoachHome> with TickerProviderStateMixin {
 
     Future.delayed(const Duration(milliseconds: 800), () {
       setState(() {
-        speed = 18.2;
+        speed = 18;
         postureScore = 92;
         injuryRisk = 8;
       });

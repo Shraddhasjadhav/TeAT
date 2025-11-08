@@ -240,7 +240,7 @@ class _CoachHomeState extends State<CoachHome> with TickerProviderStateMixin {
               Expanded(
                 child: _buildShimmerCard(
                   icon: Icons.calendar_view_month_rounded,
-                  label: "Pending Reports",
+                  label: "Pending Request",
                   value: "$postureScore",
                   color: cardColorsList[1],
                 ),

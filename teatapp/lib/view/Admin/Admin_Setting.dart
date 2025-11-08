@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:teatapp/view/Athelete/LoginScreen.dart';
 
 class SystemSettingsPage extends StatefulWidget {
   const SystemSettingsPage({super.key});
@@ -101,7 +103,32 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
                   icon: Icons.group_outlined,
                   options: [
                     _buildAdminOption("Admin User", "admin@teat.com"),
-                    _buildOutlinedButton("Add New Admin"),
+                    ElevatedButton(
+                      onPressed: () async {
+                        await FirebaseAuth.instance.signOut();
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(
+                          255,
+                          253,
+                          86,
+                          147,
+                        ),
+                        foregroundColor: Colors.black,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        minimumSize: const Size(1500, 40),
+                      ),
+                      child: const Text("Sign Out"),
+                    ),
                   ],
                 ),
               ],

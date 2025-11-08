@@ -21,7 +21,7 @@ class _NavigationBarAdminState extends State<NavigationBarAdmin> {
   final List<Widget> _pages = [
     DashboardPage(),
     AdminUserPage(),
-    CoachManage(),
+
     PlayerPerformancePage(),
     AssessmentMonitoringPage(),
     AnalyticsInsightsPage(),
@@ -61,10 +61,7 @@ class _NavigationBarAdminState extends State<NavigationBarAdmin> {
                 icon: Icon(Icons.group_outlined),
                 label: "User",
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.group_add_outlined),
-                label: "Coaches",
-              ),
+
               BottomNavigationBarItem(
                 icon: Icon(Icons.trending_up_outlined),
                 label: "Players",
